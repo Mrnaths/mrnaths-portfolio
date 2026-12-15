@@ -1,3 +1,4 @@
+
 import supabase from "./supabase.js";
 
 /* ==========================================
@@ -20,27 +21,42 @@ const testimonialsGrid = document.getElementById("testimonialsGrid");
 
 const scrollTop = document.getElementById("scrollTop");
 
+const portfolioButtons = document.querySelectorAll(
+    ".portfolio-filter [data-category]"
+);
+
 /* ==========================================
    HELPER FUNCTIONS
 ========================================== */
 
 function refreshAOS() {
     if (window.AOS) {
-        AOS.refresh();
+        window.AOS.refresh();
     }
 }
 
 function openLightbox(imageUrl) {
-    if (!lightbox || !lightboxImage) return;
+    if (!lightbox || !lightboxImage || !imageUrl) return;
 
-    lightbox.style.display = "flex";
     lightboxImage.src = imageUrl;
+    lightbox.style.display = "flex";
+    document.body.style.overflow = "hidden";
 }
 
 function closeLightboxModal() {
     if (!lightbox) return;
 
     lightbox.style.display = "none";
+    document.body.style.overflow = "";
+}
+
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+
+    return element;
 }
 
 /* ==========================================
@@ -48,23 +64,15 @@ function closeLightboxModal() {
 ========================================== */
 
 if (menuToggle && navMenu) {
-
     menuToggle.addEventListener("click", () => {
-
         navMenu.classList.toggle("active");
-
     });
 
     document.querySelectorAll("#navMenu a").forEach(link => {
-
         link.addEventListener("click", () => {
-
             navMenu.classList.remove("active");
-
         });
-
     });
-
 }
 
 /* ==========================================
@@ -72,72 +80,46 @@ if (menuToggle && navMenu) {
 ========================================== */
 
 if (closeLightbox) {
-
     closeLightbox.addEventListener("click", closeLightboxModal);
-
 }
 
 if (lightbox) {
-
-    lightbox.addEventListener("click", (event) => {
-
+    lightbox.addEventListener("click", event => {
         if (event.target === lightbox) {
-
             closeLightboxModal();
-
         }
-
     });
-
 }
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeLightboxModal();
+    }
+});
 
 /* ==========================================
    SCROLL TO TOP
 ========================================== */
 
 if (scrollTop) {
-
     window.addEventListener("scroll", () => {
-
-        if (window.scrollY > 500) {
-
-            scrollTop.classList.add("show");
-
-        } else {
-
-            scrollTop.classList.remove("show");
-
-        }
-
+        scrollTop.classList.toggle("show", window.scrollY > 500);
     });
 
     scrollTop.addEventListener("click", () => {
-
         window.scrollTo({
-
             top: 0,
             behavior: "smooth"
-
         });
-
     });
-
 }
 
-
 /* ==========================================
-   LOAD PROJECTS & PORTFOLIO FILTERS
+   PORTFOLIO CATEGORY NORMALIZATION
 ========================================== */
 
-const portfolioButtons = document.querySelectorAll(
-    ".portfolio-filter [data-category]"
-);
-
-let allProjects = [];
-let currentCategory = "All";
-
 function normalizeCategory(category = "") {
-    const value = category
+    const value = String(category)
         .toLowerCase()
         .trim()
         .replace(/[-_]+/g, " ")
@@ -176,30 +158,178 @@ function normalizeCategory(category = "") {
         "advertisements": "Advertising"
     };
 
-    return categories[value] || category.trim();
+    return categories[value] || String(category).trim();
 }
 
-async function loadProjects() {
-    if (!gallery) return;
+/* ==========================================
+   PORTFOLIO DATA
+========================================== */
 
-    gallery.innerHTML = "<p>Loading projects...</p>";
+let allProjects = [];
+let currentCategory = "All";
 
-    const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("created_at", { ascending: false });
+/* ==========================================
+   CREATE PROJECT CARD
+========================================== */
 
-    if (error) {
-        console.error("Unable to load projects:", error);
-        gallery.innerHTML =
-            "<p>Unable to load projects. Please try again later.</p>";
-        return;
+function createProjectCard(project, categoryName) {
+    const card = createElement("article", "project-card");
+
+    const image = createElement("img");
+
+    image.src = project.image || "";
+    image.alt = project.title || categoryName;
+    image.loading = "lazy";
+
+    image.addEventListener("click", () => {
+        openLightbox(project.image);
+    });
+
+    const info = createElement("div", "project-info");
+
+    const title = createElement(
+        "h4",
+        "",
+        project.title || "Untitled Project"
+    );
+
+    info.appendChild(title);
+
+    if (project.description) {
+        info.appendChild(
+            createElement("p", "", project.description)
+        );
     }
 
-    allProjects = data || [];
-    renderProjects(currentCategory);
+    card.append(image, info);
+
+    return card;
 }
 
+/* ==========================================
+   CREATE PORTFOLIO CATEGORY
+========================================== */
+
+function createPortfolioCategory(categoryName, projects) {
+    const section = createElement("details", "portfolio-category");
+
+    /* CATEGORY HEADER */
+
+    const heading = document.createElement("summary");
+
+    const title = createElement(
+        "h3",
+        "portfolio-category-title",
+        categoryName
+    );
+
+    const count = createElement(
+        "span",
+        "portfolio-category-count",
+        `${projects.length} ${projects.length === 1 ? "design" : "designs"}`
+    );
+
+    heading.append(title, count);
+
+    /* FEATURED DESIGN */
+
+    const featuredProject = projects[0];
+
+    const featured = createElement("div", "portfolio-featured");
+
+    const featuredImage = document.createElement("img");
+
+    featuredImage.src = featuredProject.image || "";
+    featuredImage.alt = featuredProject.title || categoryName;
+    featuredImage.loading = "lazy";
+
+    featuredImage.addEventListener("click", event => {
+        event.stopPropagation();
+        openLightbox(featuredProject.image);
+    });
+
+    const featuredInfo = createElement(
+        "div",
+        "portfolio-featured-info"
+    );
+
+    const featuredTitle = createElement(
+        "h4",
+        "",
+        featuredProject.title || "Untitled Project"
+    );
+
+    featuredInfo.appendChild(featuredTitle);
+
+    if (featuredProject.description) {
+        featuredInfo.appendChild(
+            createElement("p", "", featuredProject.description)
+        );
+    }
+
+    featured.append(featuredImage, featuredInfo);
+
+    /* EXPANDED PROJECT GRID */
+
+    const expandedGrid = createElement(
+        "div",
+        "portfolio-expanded-grid"
+    );
+
+    projects.slice(1).forEach(project => {
+        expandedGrid.appendChild(
+            createProjectCard(project, categoryName)
+        );
+    });
+
+    /* VIEW ALL BUTTON */
+
+    section.append(heading, featured);
+
+    if (projects.length > 1) {
+        const toggleButton = createElement(
+            "button",
+            "portfolio-expand-label",
+            "View all designs ↓"
+        );
+
+        toggleButton.type = "button";
+
+        expandedGrid.hidden = true;
+
+        toggleButton.addEventListener("click", event => {
+            event.stopPropagation();
+
+            section.open = !section.open;
+
+            expandedGrid.hidden = !section.open;
+
+            toggleButton.textContent = section.open
+                ? "Show less ↑"
+                : "View all designs ↓";
+        });
+
+        section.addEventListener("toggle", () => {
+            expandedGrid.hidden = !section.open;
+
+            toggleButton.textContent = section.open
+                ? "Show less ↑"
+                : "View all designs ↓";
+        });
+
+        section.append(toggleButton, expandedGrid);
+    }
+
+    /* Keep the category collapsed initially. */
+
+    section.open = false;
+
+    return section;
+}
+
+/* ==========================================
+   RENDER PORTFOLIO
+========================================== */
 
 function renderProjects(category = "All") {
     if (!gallery) return;
@@ -214,15 +344,19 @@ function renderProjects(category = "All") {
         );
 
     if (!filteredProjects.length) {
-        gallery.innerHTML = `
-            <p class="portfolio-empty">
-                No projects found in ${category}.
-            </p>
-        `;
+        gallery.appendChild(
+            createElement(
+                "p",
+                "portfolio-empty",
+                `No projects found in ${category}.`
+            )
+        );
+
         return;
     }
 
-    // Group projects by their existing database categories.
+    /* GROUP PROJECTS BY CATEGORY */
+
     const groups = new Map();
 
     filteredProjects.forEach(project => {
@@ -236,153 +370,394 @@ function renderProjects(category = "All") {
         groups.get(name).push(project);
     });
 
+    /* DISPLAY EACH CATEGORY */
+
     groups.forEach((projects, categoryName) => {
-        const section = document.createElement("details");
-        section.className = "portfolio-category";
-
-        const heading = document.createElement("summary");
-
-        const title = document.createElement("h3");
-        title.className = "portfolio-category-title";
-        title.textContent = categoryName;
-
-        const count = document.createElement("span");
-        count.className = "portfolio-category-count";
-        count.textContent =
-            `${projects.length} ${projects.length === 1 ? "design" : "designs"}`;
-
-        heading.append(title, count);
-
-        // Show the newest project as the featured design.
-        const featured = document.createElement("div");
-        featured.className = "portfolio-featured";
-
-        const featuredProject = projects[0];
-        const featuredImage = document.createElement("img");
-
-        featuredImage.src = featuredProject.image;
-        featuredImage.alt = featuredProject.title || categoryName;
-        featuredImage.loading = "lazy";
-
-        const featuredInfo = document.createElement("div");
-        featuredInfo.className = "portfolio-featured-info";
-
-        const featuredTitle = document.createElement("h4");
-        featuredTitle.textContent =
-            featuredProject.title || "Untitled Project";
-
-        featuredInfo.appendChild(featuredTitle);
-
-        if (featuredProject.description) {
-            const description = document.createElement("p");
-            description.textContent = featuredProject.description;
-            featuredInfo.appendChild(description);
-        }
-
-        featured.append(featuredImage, featuredInfo);
-        heading.appendChild(featured);
-
-        // Remaining designs appear when the category expands.
-        const remaining = document.createElement("div");
-        remaining.className = "portfolio-expanded-grid";
-
-        projects.slice(1).forEach(project => {
-            const card = document.createElement("article");
-            card.className = "project-card";
-
-            const image = document.createElement("img");
-            image.src = project.image;
-            image.alt = project.title || categoryName;
-            image.loading = "lazy";
-
-            const info = document.createElement("div");
-            info.className = "project-info";
-
-            const projectTitle = document.createElement("h4");
-            projectTitle.textContent =
-                project.title || "Untitled Project";
-
-            info.appendChild(projectTitle);
-
-            if (project.description) {
-                const description = document.createElement("p");
-                description.textContent = project.description;
-                info.appendChild(description);
-            }
-
-            card.append(image, info);
-            remaining.appendChild(card);
-
-            image.addEventListener("click", event => {
-                event.stopPropagation();
-                openLightbox(project.image);
-            });
-        });
-
-        // Clicking an image opens the lightbox, not the category.
-        featuredImage.addEventListener("click", event => {
-            event.stopPropagation();
-            openLightbox(featuredProject.image);
-        });
-
-        section.append(heading);
-
-        if (projects.length > 1) {
-            const toggle = document.createElement("div");
-            toggle.className = "portfolio-expand-label";
-            toggle.textContent = "View all designs ↓";
-
-            heading.appendChild(toggle);
-            section.appendChild(remaining);
-
-            section.addEventListener("toggle", () => {
-                toggle.textContent = section.open
-                    ? "Show less ↑"
-                    : "View all designs ↓";
-            });
-        }
-
-        gallery.appendChild(section);
+        gallery.appendChild(
+            createPortfolioCategory(categoryName, projects)
+        );
     });
 
     refreshAOS();
-
 }
 
+/* ==========================================
+   LOAD PROJECTS FROM SUPABASE
+========================================== */
+
+async function loadProjects() {
+    if (!gallery) return;
+
+    gallery.innerHTML = "<p>Loading projects...</p>";
+
+    const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Unable to load projects:", error);
+
+        gallery.innerHTML =
+            "<p>Unable to load projects. Please try again later.</p>";
+
+        return;
+    }
+
+    allProjects = data || [];
+
+    renderProjects(currentCategory);
+}
+
+/* ==========================================
+   PORTFOLIO FILTER BUTTONS
+========================================== */
 
 portfolioButtons.forEach(button => {
     button.addEventListener("click", () => {
-        portfolioButtons.forEach(item =>
-            item.classList.remove("active")
-        );
+        portfolioButtons.forEach(item => {
+            item.classList.remove("active");
+        });
 
         button.classList.add("active");
 
-        renderProjects(button.dataset.category);
+        renderProjects(button.dataset.category || "All");
     });
 });
-
 
 /* ==========================================
    CONTACT FORM
 ========================================== */
 
 if (contactForm) {
-
-    contactForm.addEventListener("submit", async (event) => {
-
+    contactForm.addEventListener("submit", async event => {
         event.preventDefault();
 
         const contactStatus =
             document.getElementById("contactStatus");
 
-        contactStatus.style.color = "#5B1020";
-        contactStatus.textContent = "Sending...";
+        if (contactStatus) {
+            contactStatus.style.color = "#5B1020";
+            contactStatus.textContent = "Sending...";
+        }
+
+        const getValue = id =>
+            document.getElementById(id)?.value.trim() || "";
 
         const message = {
+            name: getValue("name"),
+            email: getValue("email"),
+            phone: getValue("phone"),
+            subject: getValue("subject"),
+            message: getValue("message")
+        };
 
-            name:
-                document.getElementById("name").value.trim(),
+        const { error } = await supabase
+            .from("messages")
+            .insert([message]);
+
+        if (error) {
+            console.error(error);
+
+            if (contactStatus) {
+                contactStatus.style.color = "red";
+                contactStatus.textContent = error.message;
+            }
+
+            return;
+        }
+
+        if (contactStatus) {
+            contactStatus.style.color = "green";
+            contactStatus.textContent = "Message sent successfully.";
+        }
+
+        contactForm.reset();
+    });
+}
+
+/* ==========================================
+   LOAD SERVICES
+========================================== */
+
+async function loadServices() {
+    if (!servicesGrid) return;
+
+    const { data: services, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        console.error(error);
+
+        servicesGrid.innerHTML =
+            "<p>Unable to load services.</p>";
+
+        return;
+    }
+
+    servicesGrid.innerHTML = "";
+
+    (services || []).forEach(service => {
+        const card = createElement("div", "service-card");
+
+        card.setAttribute("data-aos", "fade-up");
+
+        const icon = createElement("i");
+        icon.className = `fas ${service.icon || ""}`;
+
+        const title = createElement(
+            "h3",
+            "",
+            service.title || ""
+        );
+
+        const description = createElement(
+            "p",
+            "",
+            service.description || ""
+        );
+
+        card.append(icon, title, description);
+
+        servicesGrid.appendChild(card);
+    });
+
+    refreshAOS();
+}
+
+/* ==========================================
+   LOAD TESTIMONIALS
+========================================== */
+
+async function loadTestimonials() {
+    if (!testimonialsGrid) return;
+
+    const { data: testimonials, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+
+        testimonialsGrid.innerHTML =
+            "<p>Unable to load testimonials.</p>";
+
+        return;
+    }
+
+    if (!testimonials || !testimonials.length) {
+        testimonialsGrid.innerHTML =
+            "<p>No testimonials available yet.</p>";
+
+        return;
+    }
+
+    testimonialsGrid.innerHTML = "";
+
+    testimonials.forEach(item => {
+        const card = createElement("div", "testimonial-card");
+
+        card.setAttribute("data-aos", "fade-up");
+
+        const stars = createElement(
+            "div",
+            "stars",
+            "⭐".repeat(Math.max(0, Math.min(5, Number(item.rating) || 5)))
+        );
+
+        const message = createElement(
+            "p",
+            "",
+            `"${item.message || ""}"`
+        );
+
+        const name = createElement(
+            "h4",
+            "",
+            item.name || ""
+        );
+
+        const company = createElement(
+            "small",
+            "",
+            item.company || ""
+        );
+
+        card.append(stars, message, name, company);
+
+        testimonialsGrid.appendChild(card);
+    });
+
+    refreshAOS();
+}
+
+/* ==========================================
+   LOAD PROFILE
+========================================== */
+
+async function loadProfile() {
+    const { data: profile, error } = await supabase
+        .from("profile")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+    if (error || !profile) {
+        if (error) console.error(error);
+        return;
+    }
+
+    const setText = (id, value = "") => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value || "";
+        }
+    };
+
+    const setLink = (id, value = "#") => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.href = value || "#";
+        }
+    };
+
+    setText("profileName", profile.full_name);
+    setText("profileProfession", profile.profession);
+    setText("profileBio", profile.bio);
+    setText("profileLocation", profile.location);
+
+    setText("profileEmail", profile.email);
+    setLink(
+        "profileEmail",
+        profile.email ? `mailto:${profile.email}` : "#"
+    );
+
+    setText("profilePhone", profile.phone);
+    setLink(
+        "profilePhone",
+        profile.phone ? `tel:${profile.phone}` : "#"
+    );
+
+    setLink("facebookLink", profile.facebook);
+    setLink("instagramLink", profile.instagram);
+    setLink("linkedinLink", profile.linkedin);
+    setLink("behanceLink", profile.behance);
+    setLink("whatsappLink", profile.whatsapp);
+    setLink("tiktokLink", profile.tiktok);
+
+    /* PROFILE IMAGES */
+
+    const siteLogo = document.getElementById("siteLogo");
+    const profileImage = document.getElementById("profileImage");
+    const aboutImage = document.getElementById("aboutImage");
+
+    if (siteLogo && profile.logo) {
+        siteLogo.src = profile.logo;
+    }
+
+    if (profileImage && profile.profile_image) {
+        profileImage.src = profile.profile_image;
+    }
+
+    if (aboutImage && profile.about_image) {
+        aboutImage.src = profile.about_image;
+    }
+}
+
+/* ==========================================
+   ACTIVE NAVIGATION
+========================================== */
+
+const sections = document.querySelectorAll("section[id]");
+const navLinks = document.querySelectorAll("#navMenu a");
+
+window.addEventListener("scroll", () => {
+    let current = "";
+
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        const sectionHeight = section.offsetHeight;
+
+        if (
+            window.scrollY >= sectionTop &&
+            window.scrollY < sectionTop + sectionHeight
+        ) {
+            current = section.getAttribute("id");
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === `#${current}`) {
+            link.classList.add("active");
+        }
+    });
+});
+
+/* ==========================================
+   STICKY NAVBAR EFFECT
+========================================== */
+
+const navbar = document.querySelector(".header");
+
+window.addEventListener("scroll", () => {
+    if (!navbar) return;
+
+    navbar.classList.toggle("scrolled", window.scrollY > 50);
+});
+
+/* ==========================================
+   INITIALIZE WEBSITE
+========================================== */
+
+async function initializeWebsite() {
+    try {
+        if (window.AOS) {
+            window.AOS.init({
+                duration: 800,
+                once: true,
+                easing: "ease-in-out"
+            });
+        }
+
+        await Promise.all([
+            loadProjects(),
+            loadServices(),
+            loadTestimonials(),
+            loadProfile()
+        ]);
+
+        console.log("Website loaded successfully.");
+    } catch (error) {
+        console.error("Initialization Error:", error);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeWebsite
+    );
+} else {
+    initializeWebsite();
+}
+
+/* ==========================================
+   WINDOW LOAD
+========================================== */
+
+window.addEventListener("load", () => {
+    document.body.classList.add("loaded");
+});
+
+console.log("Mr Naths Concept is running.");
+value.trim(),
 
             email:
                 document.getElementById("email").value.trim(),
