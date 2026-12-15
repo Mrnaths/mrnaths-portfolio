@@ -2296,3 +2296,23 @@ padding: 32px 18px 42px;
         object-position: center top;
     }
 }
+/* Portfolio category expansion */
+
+.portfolio-expanded-grid[hidden] {
+    display: none !important;
+}
+
+.portfolio-expanded-grid:not([hidden]) {
+    display: grid;
+}
+
+.portfolio-featured img,
+.project-card img {
+    cursor: pointer;
+}
+
+.portfolio-expand-label {
+    cursor: pointer;
+    border: none;
+    font: inherit;
+}
