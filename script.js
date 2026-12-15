@@ -735,4 +735,23 @@ navLinks.forEach(link => {
 });
 
 
-/* =============
+
+/* ==========================================
+   INITIALIZE WEBSITE
+========================================== */
+
+async function initializeWebsite() {
+    console.log("Mr Naths Concept website initializing...");
+
+    await Promise.allSettled([
+        loadProjects(),
+        loadServices(),
+        loadTestimonials(),
+        loadProfile()
+    ]);
+
+    console.log("Mr Naths Concept website initialized.");
+}
+
+initializeWebsite();
+
