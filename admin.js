@@ -2,791 +2,904 @@
 import supabase from "./supabase.js";
 
 /* ==========================================
-   MR NATHS CONCEPT
-   PUBLIC WEBSITE SCRIPT
+   HELPER FUNCTIONS
 ========================================== */
 
-const $ = id => document.getElementById(id);
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
 
-let allProjects = [];
+function getElement(id) {
+    return document.getElementById(id);
+}
 
+function showError(message) {
+    alert(message || "Something went wrong. Please try again.");
+}
 
 /* ==========================================
-   GENERAL HELPERS
+   AUTHENTICATION
 ========================================== */
 
-function showText(id, value) {
-    const element = $(id);
-    if (element && value !== null && value !== undefined) {
-        element.textContent = value;
-    }
+const {
+    data: { session },
+    error: sessionError
+} = await supabase.auth.getSession();
+
+if (sessionError || !session) {
+    window.location.replace("login.html");
 }
-
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
-
-    if (className) element.className = className;
-    if (text !== undefined && text !== null) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-function setImage(id, url, alt) {
-    const element = $(id);
-
-    if (!element || !url) return;
-
-    element.src = url;
-    element.alt = alt || "";
-
-    element.onerror = () => {
-        console.error("Image failed to load:", url);
-    };
-}
-
-function setSocialLink(id, url) {
-    const element = $(id);
-
-    if (!element) return;
-
-    if (url && url.trim()) {
-        element.href = url;
-        element.target = "_blank";
-        element.rel = "noopener noreferrer";
-    } else {
-        element.removeAttribute("href");
-    }
-}
-
-function refreshAOS() {
-    if (window.AOS) {
-        window.AOS.refresh();
-    }
-}
-
-function normalizeCategory(category) {
-    if (!category) return "Other";
-
-    const value = category.trim().toLowerCase();
-
-    const categories = {
-        "branding": "Branding",
-        "brand identity": "Branding",
-        "logo": "Logo Design",
-        "logo design": "Logo Design",
-        "print": "Print Design",
-        "print design": "Print Design",
-        "social media": "Social Media",
-        "social media design": "Social Media",
-        "advertising": "Advertising"
-    };
-
-    return categories[value] || category.trim();
-}
-
 
 /* ==========================================
-   MOBILE NAVIGATION
+   SIDEBAR NAVIGATION
 ========================================== */
 
-const menuToggle = $("menuToggle");
-const navMenu = $("navMenu");
+const navLinks = document.querySelectorAll("[data-page]");
+const sections = document.querySelectorAll(".section");
 
-if (menuToggle && navMenu) {
-    menuToggle.addEventListener("click", () => {
-        navMenu.classList.toggle("active");
-        menuToggle.classList.toggle("active");
-    });
+navLinks.forEach(link => {
 
-    navMenu.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", () => {
-            navMenu.classList.remove("active");
-            menuToggle.classList.remove("active");
-        });
-    });
-}
+    link.addEventListener("click", event => {
 
+        event.preventDefault();
 
-/* ==========================================
-   LIGHTBOX
-========================================== */
+        navLinks.forEach(item =>
+            item.classList.remove("active")
+        );
 
-const lightbox = $("lightbox");
-const lightboxImage = $("lightboxImage");
-const closeLightbox = $("closeLightbox");
+        sections.forEach(section =>
+            section.classList.remove("active")
+        );
 
-function openLightbox(url, title) {
-    if (!lightbox || !lightboxImage || !url) return;
+        link.classList.add("active");
 
-    lightboxImage.src = url;
-    lightboxImage.alt = title || "Portfolio Preview";
+        const page = getElement(link.dataset.page);
 
-    lightbox.style.display = "flex";
-    document.body.style.overflow = "hidden";
-}
-
-function closePreview() {
-    if (!lightbox) return;
-
-    lightbox.style.display = "none";
-    document.body.style.overflow = "";
-
-    if (lightboxImage) {
-        lightboxImage.src = "";
-    }
-}
-
-if (closeLightbox) {
-    closeLightbox.addEventListener("click", closePreview);
-}
-
-if (lightbox) {
-    lightbox.addEventListener("click", event => {
-        if (event.target === lightbox) {
-            closePreview();
+        if (page) {
+            page.classList.add("active");
         }
-    });
-}
 
-document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closePreview();
+    });
+
 });
 
-
 /* ==========================================
-   PORTFOLIO IMAGE CARD
+   LOGOUT
 ========================================== */
 
-function createProjectCard(project) {
-    const card = createElement("div", "portfolio-card");
+const logoutBtn = getElement("logoutBtn");
 
-    const image = document.createElement("img");
+if (logoutBtn) {
 
-    image.src = project.image;
-    image.alt = project.title || "Portfolio Design";
-    image.loading = "lazy";
+    logoutBtn.addEventListener("click", async event => {
 
-    image.onerror = () => {
-        console.error("Portfolio image error:", project.image);
-        image.alt = "Image unavailable";
-    };
+        event.preventDefault();
 
-    image.style.cursor = "pointer";
+        const { error } = await supabase.auth.signOut();
 
-    image.addEventListener("click", () => {
-        openLightbox(project.image, project.title);
+        if (error) {
+            showError(error.message);
+            return;
+        }
+
+        window.location.replace("login.html");
+
     });
 
-    const info = createElement("div", "portfolio-info");
-
-    const title = createElement(
-        "h3",
-        "",
-        project.title || "Untitled Design"
-    );
-
-    info.appendChild(title);
-
-    if (project.description) {
-        info.appendChild(
-            createElement("p", "", project.description)
-        );
-    }
-
-    card.appendChild(image);
-    card.appendChild(info);
-
-    return card;
 }
 
-
 /* ==========================================
-   PORTFOLIO CATEGORY
-
-   One featured design initially.
-   Remaining designs expand on request.
+   PORTFOLIO ELEMENTS
 ========================================== */
 
-function createPortfolioCategory(categoryName, projects) {
-    const section = createElement(
-        "section",
-        "portfolio-category"
-    );
+const title = getElement("title");
+const description = getElement("description");
+const category = getElement("category");
+const image = getElement("image");
 
-    const heading = createElement(
-        "div",
-        "category-header"
-    );
+const previewImage = getElement("previewImage");
+const previewText = getElement("previewText");
 
-    const title = createElement(
-        "h3",
-        "category-title",
-        categoryName
-    );
+const uploadBtn = getElement("uploadBtn");
+const status = getElement("status");
+const gallery = getElement("gallery");
 
-    heading.appendChild(title);
-    section.appendChild(heading);
+let editingId = null;
+let currentImage = "";
 
-    if (!projects.length) return section;
+/* ==========================================
+   SERVICE ELEMENTS
+========================================== */
 
-    // First design is displayed initially.
-    const featured = createProjectCard(projects[0]);
+const serviceTitle = getElement("serviceTitle");
+const serviceDescription = getElement("serviceDescription");
+const serviceIcon = getElement("serviceIcon");
 
-    featured.classList.add("featured-project");
+const saveService = getElement("saveService");
+const servicesList = getElement("servicesList");
 
-    section.appendChild(featured);
+let editingServiceId = null;
 
-    // Only show expansion when more designs exist.
-    if (projects.length > 1) {
-        const details = document.createElement("details");
+/* ==========================================
+   TESTIMONIAL ELEMENTS
+========================================== */
 
-        details.className = "category-details";
+const clientName = getElement("clientName");
+const clientCompany = getElement("clientCompany");
+const clientMessage = getElement("clientMessage");
+const clientRating = getElement("clientRating");
 
-        const summary = createElement(
-            "summary",
-            "view-all-btn",
-            `View all ${projects.length} designs`
-        );
+const saveTestimonial = getElement("saveTestimonial");
+const testimonialsList = getElement("testimonialsList");
 
-        details.appendChild(summary);
+let editingTestimonialId = null;
 
-        const grid = createElement(
-            "div",
-            "category-grid"
-        );
+/* ==========================================
+   PROFILE ELEMENTS
+========================================== */
 
-        projects.slice(1).forEach(project => {
-            grid.appendChild(createProjectCard(project));
+const fullName = getElement("fullName");
+const profession = getElement("profession");
+const bio = getElement("bio");
+
+const aboutEmail = getElement("aboutEmail");
+const aboutPhone = getElement("aboutPhone");
+const aboutLocation = getElement("aboutLocation");
+
+const facebook = getElement("facebook");
+const instagram = getElement("instagram");
+const linkedin = getElement("linkedin");
+const behance = getElement("behance");
+const whatsapp = getElement("whatsapp");
+const tiktok = getElement("tiktok");
+
+const logoImage = getElement("logoImage");
+const heroImage = getElement("heroImage");
+const aboutImageUpload = getElement("aboutImageUpload");
+
+const saveProfile = getElement("saveProfile");
+
+/* ==========================================
+   HERO BACKGROUND SLIDESHOW ELEMENTS
+========================================== */
+
+const heroBgImage1 = getElement("heroBgImage1");
+const heroBgImage2 = getElement("heroBgImage2");
+const heroBgImage3 = getElement("heroBgImage3");
+const heroBgImage4 = getElement("heroBgImage4");
+
+const heroBgDuration = getElement("heroBgDuration");
+
+const backgroundUploads = [
+    { input: heroBgImage1, column: "hero_bg_1" },
+    { input: heroBgImage2, column: "hero_bg_2" },
+    { input: heroBgImage3, column: "hero_bg_3" },
+    { input: heroBgImage4, column: "hero_bg_4" }
+];
+
+/* ==========================================
+   MESSAGE ELEMENTS
+========================================== */
+
+// Your admin HTML contains two elements with id="messages".
+// This selector targets the inner message display area.
+
+const messagesContainer =
+    document.querySelector('#messages .card [id="messages"]') ||
+    getElement("messages");
+
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+/* ==========================================
+   DASHBOARD ELEMENTS
+========================================== */
+
+const projectCount = getElement("projectCount");
+const messageCount = getElement("messageCount");
+const categoryCount = getElement("categoryCount");
+const todayCount = getElement("todayCount");
+
+/* ==========================================
+   DASHBOARD STATISTICS
+========================================== */
+
+async function loadStats() {
+
+    try {
+
+        const { data: projects, error: projectError } =
+            await supabase
+                .from("projects")
+                .select("id, category, created_at");
+
+        const { data: messages, error: messageError } =
+            await supabase
+                .from("messages")
+                .select("id");
+
+        if (projectError) throw projectError;
+        if (messageError) throw messageError;
+
+        if (projectCount) {
+            projectCount.textContent = projects?.length || 0;
+        }
+
+        if (messageCount) {
+            messageCount.textContent = messages?.length || 0;
+        }
+
+        const categories = new Set();
+
+        projects?.forEach(project => {
+            if (project.category) {
+                categories.add(project.category);
+            }
         });
 
-        details.appendChild(grid);
-        section.appendChild(details);
+        if (categoryCount) {
+            categoryCount.textContent = categories.size;
+        }
 
-        details.addEventListener("toggle", () => {
-            summary.textContent = details.open
-                ? "Show less"
-                : `View all ${projects.length} designs`;
+        const today = new Date().toDateString();
 
-            refreshAOS();
-        });
+        const uploadsToday = projects?.filter(project =>
+            new Date(project.created_at).toDateString() === today
+        );
+
+        if (todayCount) {
+            todayCount.textContent = uploadsToday?.length || 0;
+        }
+
+    } catch (error) {
+
+        console.error("Dashboard statistics error:", error);
+
     }
 
-    return section;
 }
 
-
 /* ==========================================
-   RENDER PORTFOLIO
+   IMAGE PREVIEW
 ========================================== */
 
-function renderProjects() {
-    const gallery = $("gallery");
+if (image) {
+
+    image.addEventListener("change", () => {
+
+        const file = image.files[0];
+
+        if (!file) {
+
+            if (previewImage) previewImage.style.display = "none";
+            if (previewText) previewText.style.display = "block";
+
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = event => {
+
+            if (previewImage) {
+                previewImage.src = event.target.result;
+                previewImage.style.display = "block";
+            }
+
+            if (previewText) {
+                previewText.style.display = "none";
+            }
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+/* ==========================================
+   IMAGE UPLOAD FUNCTION
+========================================== */
+
+async function uploadImage(file, prefix) {
+
+    if (!file) return null;
+
+    const safeName = file.name
+        .replace(/[^a-zA-Z0-9._-]/g, "-");
+
+    const filename =
+        `${prefix}-${Date.now()}-${safeName}`;
+
+    const { error } = await supabase.storage
+        .from("portfolio")
+        .upload(filename, file);
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+        .from("portfolio")
+        .getPublicUrl(filename);
+
+    return data.publicUrl;
+
+}
+
+/* ==========================================
+   DELETE IMAGE FROM STORAGE
+========================================== */
+
+async function deleteStorageImage(imageUrl) {
+
+    if (!imageUrl) return;
+
+    try {
+
+        const url = new URL(imageUrl);
+        const marker = "/storage/v1/object/public/portfolio/";
+
+        const position = url.pathname.indexOf(marker);
+
+        if (position === -1) return;
+
+        const filePath = decodeURIComponent(
+            url.pathname.substring(position + marker.length)
+        );
+
+        const { error } = await supabase.storage
+            .from("portfolio")
+            .remove([filePath]);
+
+        if (error) {
+            console.error("Storage deletion error:", error);
+        }
+
+    } catch (error) {
+
+        console.error("Could not delete image:", error);
+
+    }
+
+}
+
+/* ==========================================
+   LOAD PROJECTS
+========================================== */
+
+async function loadProjects() {
 
     if (!gallery) return;
 
-    gallery.innerHTML = "";
+    gallery.innerHTML = "<p>Loading projects...</p>";
 
-    if (!allProjects.length) {
-        gallery.appendChild(
-            createElement(
-                "p",
-                "",
-                "No portfolio designs available yet."
-            )
-        );
+    const { data: projects, error } = await supabase
+        .from("projects")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        gallery.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
 
         return;
     }
 
-    const groups = {};
+    if (!projects || projects.length === 0) {
 
-    allProjects.forEach(project => {
-        const category = normalizeCategory(project.category);
+        gallery.innerHTML = "<p>No projects uploaded.</p>";
+        return;
 
-        if (!groups[category]) {
-            groups[category] = [];
-        }
+    }
 
-        groups[category].push(project);
+    gallery.innerHTML = "";
+
+    projects.forEach(project => {
+
+        const card = document.createElement("div");
+
+        card.className = "project";
+
+        card.innerHTML = `
+
+            <img
+                src="${escapeHTML(project.image)}"
+                alt="${escapeHTML(project.title)}">
+
+            <div class="project-content">
+
+                <h3>${escapeHTML(project.title)}</h3>
+
+                <p>${escapeHTML(project.description || "")}</p>
+
+                <small>${escapeHTML(project.category || "")}</small>
+
+                <div style="display:flex;gap:10px;margin-top:15px;">
+
+                    <button
+                        class="editProject"
+                        data-id="${escapeHTML(project.id)}">
+                        Edit
+                    </button>
+
+                    <button
+                        class="deleteProject"
+                        data-id="${escapeHTML(project.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        gallery.appendChild(card);
+
     });
 
-    const categoryOrder = [
-        "Branding",
-        "Logo Design",
-        "Print Design",
-        "Social Media",
-        "Advertising"
-    ];
+    gallery.querySelectorAll(".editProject").forEach(button => {
 
-    const orderedCategories = [
-        ...categoryOrder.filter(name => groups[name]),
-        ...Object.keys(groups).filter(
-            name => !categoryOrder.includes(name)
-        )
-    ];
+        button.addEventListener("click", () => {
+            editProject(button.dataset.id);
+        });
 
-    orderedCategories.forEach(category => {
-        const section = createPortfolioCategory(
-            category,
-            groups[category]
-        );
-
-        gallery.appendChild(section);
     });
 
-    refreshAOS();
+    gallery.querySelectorAll(".deleteProject").forEach(button => {
+
+        button.addEventListener("click", () => {
+            deleteProject(button.dataset.id);
+        });
+
+    });
+
 }
 
-
 /* ==========================================
-   LOAD PORTFOLIO
+   SAVE PROJECT
 ========================================== */
 
-async function loadProjects() {
-    const gallery = $("gallery");
+if (uploadBtn) {
 
-    if (!gallery) return;
+    uploadBtn.addEventListener("click", saveProject);
 
-    gallery.textContent = "Loading portfolio...";
+}
+
+async function saveProject() {
+
+    if (!title || !category || !image || !status) return;
+
+    if (!title.value.trim() || !category.value) {
+
+        status.textContent = "Please enter a title and select a category.";
+        status.style.color = "red";
+
+        return;
+    }
+
+    if (!editingId && !image.files.length) {
+
+        status.textContent = "Please select a project image.";
+        status.style.color = "red";
+
+        return;
+    }
+
+    status.textContent = "Processing...";
+    status.style.color = "#5B1020";
+
+    uploadBtn.disabled = true;
 
     try {
-        const { data, error } = await supabase
-            .from("projects")
-            .select("*")
-            .order("created_at", { ascending: false });
 
-        if (error) throw error;
+        let imageUrl = currentImage;
 
-        console.log("Projects loaded:", data);
+        if (image.files.length) {
 
-        allProjects = (data || []).filter(project =>
-            project.image &&
-            project.image.trim() !== ""
-        );
-
-        renderProjects();
-
-    } catch (error) {
-        console.error("Portfolio error:", error);
-
-        gallery.textContent =
-            "Unable to load portfolio. Please try again later.";
-    }
-}
-
-
-/* ==========================================
-   PORTFOLIO CATEGORY BUTTONS
-========================================== */
-
-const filterButtons = document.querySelectorAll(
-    ".portfolio-filter button"
-);
-
-filterButtons.forEach(button => {
-    button.addEventListener("click", () => {
-        const selected = button.dataset.category;
-
-        filterButtons.forEach(item => {
-            item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-
-        if (selected === "All") {
-            $("portfolio")?.scrollIntoView({
-                behavior: "smooth"
-            });
-
-            return;
-        }
-
-        const target = normalizeCategory(selected);
-
-        const sections = document.querySelectorAll(
-            ".portfolio-category"
-        );
-
-        sections.forEach(section => {
-            const heading = section.querySelector(
-                ".category-title"
+            imageUrl = await uploadImage(
+                image.files[0],
+                "project"
             );
 
-            if (heading?.textContent === target) {
-                section.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            }
-        });
-    });
-});
+        }
 
+        const project = {
+
+            title: title.value.trim(),
+            description: description.value.trim(),
+            category: category.value,
+            image: imageUrl
+
+        };
+
+        let result;
+
+        if (editingId) {
+
+            result = await supabase
+                .from("projects")
+                .update(project)
+                .eq("id", editingId);
+
+        } else {
+
+            result = await supabase
+                .from("projects")
+                .insert([project]);
+
+        }
+
+        if (result.error) throw result.error;
+
+        status.textContent = editingId
+            ? "Project updated successfully."
+            : "Project uploaded successfully.";
+
+        status.style.color = "green";
+
+        editingId = null;
+        currentImage = "";
+
+        title.value = "";
+        description.value = "";
+        category.selectedIndex = 0;
+        image.value = "";
+
+        if (previewImage) previewImage.style.display = "none";
+        if (previewText) previewText.style.display = "block";
+
+        uploadBtn.textContent = "Upload Project";
+
+        await loadProjects();
+        await loadStats();
+
+    } catch (error) {
+
+        status.textContent = error.message;
+        status.style.color = "red";
+
+    } finally {
+
+        uploadBtn.disabled = false;
+
+    }
+
+}
 
 /* ==========================================
-   LOAD SERVICES
+   EDIT PROJECT
+========================================== */
+
+async function editProject(id) {
+
+    const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    editingId = data.id;
+    currentImage = data.image;
+
+    title.value = data.title || "";
+    description.value = data.description || "";
+    category.value = data.category || "";
+
+    if (previewImage) {
+        previewImage.src = data.image;
+        previewImage.style.display = "block";
+    }
+
+    if (previewText) {
+        previewText.style.display = "none";
+    }
+
+    uploadBtn.textContent = "Update Project";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+/* ==========================================
+   DELETE PROJECT
+========================================== */
+
+async function deleteProject(id) {
+
+    if (!confirm("Delete this project?")) return;
+
+    const { data, error } = await supabase
+        .from("projects")
+        .select("image")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    const { error: deleteError } = await supabase
+        .from("projects")
+        .delete()
+        .eq("id", id);
+
+    if (deleteError) {
+
+        showError(deleteError.message);
+        return;
+
+    }
+
+    await deleteStorageImage(data.image);
+
+    await loadProjects();
+    await loadStats();
+
+}
+
+/* ==========================================
+   SERVICES
 ========================================== */
 
 async function loadServices() {
-    const container = $("servicesGrid");
 
-    if (!container) return;
+    if (!servicesList) return;
 
-    container.textContent = "Loading services...";
+    servicesList.innerHTML = "<p>Loading services...</p>";
 
-    try {
-        const { data, error } = await supabase
-            .from("services")
-            .select("*")
-            .order("created_at", { ascending: true });
+    const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: true });
 
-        if (error) throw error;
+    if (error) {
 
-        container.innerHTML = "";
+        servicesList.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
 
-        if (!data || data.length === 0) {
-            container.textContent = "No services available yet.";
-            return;
-        }
+        return;
 
-        data.forEach(service => {
-            const card = createElement("div", "service-card");
-
-            if (service.icon) {
-                const icon = createElement("i", service.icon);
-                card.appendChild(icon);
-            }
-
-            card.appendChild(
-                createElement("h3", "", service.title)
-            );
-
-            card.appendChild(
-                createElement("p", "", service.description || "")
-            );
-
-            container.appendChild(card);
-        });
-
-        refreshAOS();
-
-    } catch (error) {
-        console.error("Services error:", error);
-        container.textContent = "Unable to load services.";
     }
+
+    servicesList.innerHTML = "";
+
+    if (!data || data.length === 0) {
+
+        servicesList.innerHTML = "<p>No services added yet.</p>";
+        return;
+
+    }
+
+    data.forEach(service => {
+
+        const card = document.createElement("div");
+
+        card.className = "project";
+
+        card.innerHTML = `
+
+            <div class="project-content">
+
+                <h3>${escapeHTML(service.title)}</h3>
+
+                <p>${escapeHTML(service.description || "")}</p>
+
+                <small>${escapeHTML(service.icon || "")}</small>
+
+                <div style="display:flex;gap:10px;margin-top:15px;">
+
+                    <button
+                        class="editService"
+                        data-id="${escapeHTML(service.id)}">
+                        Edit
+                    </button>
+
+                    <button
+                        class="deleteService"
+                        data-id="${escapeHTML(service.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        servicesList.appendChild(card);
+
+    });
+
+    servicesList.querySelectorAll(".editService").forEach(button => {
+
+        button.onclick = () => editService(button.dataset.id);
+
+    });
+
+    servicesList.querySelectorAll(".deleteService").forEach(button => {
+
+        button.onclick = () => deleteService(button.dataset.id);
+
+    });
+
 }
 
+if (saveService) {
+
+    saveService.onclick = async () => {
+
+        const service = {
+
+            title: serviceTitle.value.trim(),
+            description: serviceDescription.value.trim(),
+            icon: serviceIcon.value.trim()
+
+        };
+
+        if (!service.title) {
+
+            alert("Please enter a service title.");
+            return;
+
+        }
+
+        let result;
+
+        if (editingServiceId) {
+
+            result = await supabase
+                .from("services")
+                .update(service)
+                .eq("id", editingServiceId);
+
+        } else {
+
+            result = await supabase
+                .from("services")
+                .insert([service]);
+
+        }
+
+        if (result.error) {
+
+            showError(result.error.message);
+            return;
+
+        }
+
+        editingServiceId = null;
+
+        serviceTitle.value = "";
+        serviceDescription.value = "";
+        serviceIcon.value = "";
+
+        saveService.textContent = "Save Service";
+
+        await loadServices();
+
+    };
+
+}
+
+async function editService(id) {
+
+    const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    editingServiceId = id;
+
+    serviceTitle.value = data.title || "";
+    serviceDescription.value = data.description || "";
+    serviceIcon.value = data.icon || "";
+
+    saveService.textContent = "Update Service";
+
+}
+
+async function deleteService(id) {
+
+    if (!confirm("Delete this service?")) return;
+
+    const { error } = await supabase
+        .from("services")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    await loadServices();
+
+}
 
 /* ==========================================
-   LOAD TESTIMONIALS
+   TESTIMONIALS
 ========================================== */
 
 async function loadTestimonials() {
-    const container = $("testimonialsGrid");
 
-    if (!container) return;
+    if (!testimonialsList) return;
 
-    container.textContent = "Loading testimonials...";
+    testimonialsList.innerHTML = "<p>Loading testimonials...</p>";
 
-    try {
-        const { data, error } = await supabase
-            .from("testimonials")
-            .select("*")
-            .order("created_at", { ascending: false });
+    const { data, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-        if (error) throw error;
+    if (error) {
 
-        container.innerHTML = "";
+        testimonialsList.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
 
-        if (!data || data.length === 0) {
-            container.textContent = "No testimonials available yet.";
-            return;
-        }
+        return;
 
-        data.forEach(item => {
-            const card = createElement(
-                "div",
-                "testimonial-card"
-            );
-
-            const rating = Math.max(
-                0,
-                Math.min(5, Number(item.rating) || 0)
-            );
-
-            card.appendChild(
-                createElement(
-                    "div",
-                    "testimonial-rating",
-                    "★".repeat(rating)
-                )
-            );
-
-            card.appendChild(
-                createElement("p", "", item.message || "")
-            );
-
-            card.appendChild(
-                createElement("h3", "", item.name || "Client")
-            );
-
-            if (item.company) {
-                card.appendChild(
-                    createElement("span", "", item.company)
-                );
-            }
-
-            container.appendChild(card);
-        });
-
-        refreshAOS();
-
-    } catch (error) {
-        console.error("Testimonials error:", error);
-
-        container.textContent =
-            "Unable to load testimonials.";
-    }
-}
-
-
-/* ==========================================
-   LOAD PROFILE
-========================================== */
-
-async function loadProfile() {
-    try {
-        const { data, error } = await supabase
-            .from("profile")
-            .select("*")
-            .limit(1)
-            .maybeSingle();
-
-        if (error) throw error;
-
-        if (!data) {
-            console.warn("No profile record found.");
-            return;
-        }
-
-        showText("profileName", data.full_name);
-        showText("profileProfession", data.profession);
-        showText("profileBio", data.bio);
-
-        showText("profileEmail", data.email);
-        showText("profilePhone", data.phone);
-        showText("profileLocation", data.location);
-
-        showText("profileEmailFooter", data.email);
-        showText("profilePhoneFooter", data.phone);
-        showText("profileLocationFooter", data.location);
-
-        setImage("siteLogo", data.logo, "Mr Naths Concept Logo");
-
-        setImage(
-            "profileImage",
-            data.profile_image,
-            data.full_name
-        );
-
-        setImage(
-            "aboutImage",
-            data.about_image,
-            "About Mr Naths Concept"
-        );
-
-        setSocialLink("facebookLink", data.facebook);
-        setSocialLink("instagramLink", data.instagram);
-        setSocialLink("linkedinLink", data.linkedin);
-        setSocialLink("behanceLink", data.behance);
-        setSocialLink("whatsappLink", data.whatsapp);
-        setSocialLink("tiktokLink", data.tiktok);
-
-        if (data.email) {
-            const email = $("profileEmail");
-            const footerEmail = $("footerEmail");
-
-            if (email) email.href = `mailto:${data.email}`;
-            if (footerEmail) footerEmail.href = `mailto:${data.email}`;
-        }
-
-        if (data.phone) {
-            const phone = $("profilePhone");
-            const footerPhone = $("footerPhone");
-
-            if (phone) phone.href = `tel:${data.phone}`;
-            if (footerPhone) footerPhone.href = `tel:${data.phone}`;
-        }
-
-    } catch (error) {
-        console.error("Profile error:", error);
-    }
-}
-
-
-/* ==========================================
-   CONTACT FORM
-========================================== */
-
-const contactForm = $("contactForm");
-
-if (contactForm) {
-    contactForm.addEventListener("submit", async event => {
-        event.preventDefault();
-
-        const name = $("name")?.value.trim() || "";
-        const email = $("email")?.value.trim() || "";
-        const phone = $("phone")?.value.trim() || "";
-        const subject = $("subject")?.value.trim() || "";
-        const message = $("message")?.value.trim() || "";
-
-        const status = $("contactStatus");
-
-        if (!name || !email || !message) {
-            if (status) {
-                status.textContent =
-                    "Please complete the required fields.";
-            }
-
-            return;
-        }
-
-        const button = contactForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (button) {
-            button.disabled = true;
-            button.textContent = "Sending...";
-        }
-
-        if (status) status.textContent = "Sending message...";
-
-        try {
-            const { error } = await supabase
-                .from("messages")
-                .insert([{
-                    name,
-                    email,
-                    phone,
-                    subject,
-                    message,
-                    status: "unread"
-                }]);
-
-            if (error) throw error;
-
-            if (status) {
-                status.textContent =
-                    "Your message has been sent successfully!";
-            }
-
-            contactForm.reset();
-
-        } catch (error) {
-            console.error("Contact form error:", error);
-
-            if (status) {
-                status.textContent =
-                    "Unable to send your message. Please try again.";
-            }
-
-        } finally {
-            if (button) {
-                button.disabled = false;
-                button.textContent = "Send Message";
-            }
-        }
-    });
-}
-
-
-/* ==========================================
-   STICKY NAVIGATION
-========================================== */
-
-const header = document.querySelector(".header");
-
-window.addEventListener("scroll", () => {
-    if (header) {
-        header.classList.toggle(
-            "scrolled",
-            window.scrollY > 50
-        );
     }
 
-    const scrollTop = $("scrollTop");
+    testimonialsList.innerHTML = "";
 
-    if (scrollTop) {
-        scrollTop.style.display =
-            window.scrollY > 300 ? "block" : "none";
+    if (!data || data.length === 0) {
+
+        testimonialsList.innerHTML =
+            "<p>No testimonials added yet.</p>";
+
+        return;
+
     }
-});
 
+    data.forEach(item => {
 
-/* ==========================================
-   SCROLL TO TOP
-========================================== */
+        const card = document.createElement("div");
 
-const scrollTop = $("scrollTop");
+        card.className = "project";
 
-if (scrollTop) {
-    scrollTop.addEventListener("click", () => {
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    });
-}
+        const rating = Math.max(
+            0,
+            Math.min(5, Number(item.rating) || 0)
+        );
 
+        card.innerHTML = `
 
-/* ==========================================
-   ACTIVE NAVIGATION
-========================================== */
+            <div class="project-content">
 
-document.querySelectorAll("#navMenu a").forEach(link => {
-    link.addEventListener("click", () => {
-        document.querySelectorAll("#navMenu a").forEach(item => {
-            item.classList.remove("active");
-        });
+                <h3>${escapeHTML(item.name)}</h3>
 
-        link.classList.add("active");
-    });
-});
+                <small>${escapeHTML(item.company || "")}</small>
 
+                <p>${escapeHTML(item.message)}</p>
 
-/* ==========================================
-   AOS INITIALIZATION
-========================================== */
-
-if (window.AOS) {
-    window.AOS.init({
-        duration: 800,
-        once: true,
-        offset: 100
-    });
-}
-
-
-/* ==========================================
-   INITIALIZE WEBSITE
-========================================== */
-
-async function initializeWebsite() {
-    console.log("Mr Naths Concept website starting...");
-
-    await Promise.allSettled([
-        loadProjects(),
-        loadServices(),
-        loadTestimonials(),
-        loadProfile()
-    ]);
-
-    refreshAOS();
-
-    console.log("Mr Naths Concept website ready.");
-}
-
-initializeWebsite();
+   
