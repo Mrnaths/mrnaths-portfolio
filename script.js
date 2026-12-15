@@ -757,6 +757,362 @@ window.addEventListener("load", () => {
 });
 
 console.log("Mr Naths Concept is running.");
+      return;
+    }
+
+    allProjects = data || [];
+
+    renderProjects(currentCategory);
+}
+
+/* ==========================================
+   PORTFOLIO FILTER BUTTONS
+========================================== */
+
+portfolioButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        portfolioButtons.forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        renderProjects(button.dataset.category || "All");
+    });
+});
+
+/* ==========================================
+   CONTACT FORM
+========================================== */
+
+if (contactForm) {
+    contactForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const contactStatus =
+            document.getElementById("contactStatus");
+
+        if (contactStatus) {
+            contactStatus.style.color = "#5B1020";
+            contactStatus.textContent = "Sending...";
+        }
+
+        const getValue = id =>
+            document.getElementById(id)?.value.trim() || "";
+
+        const message = {
+            name: getValue("name"),
+            email: getValue("email"),
+            phone: getValue("phone"),
+            subject: getValue("subject"),
+            message: getValue("message")
+        };
+
+        const { error } = await supabase
+            .from("messages")
+            .insert([message]);
+
+        if (error) {
+            console.error(error);
+
+            if (contactStatus) {
+                contactStatus.style.color = "red";
+                contactStatus.textContent = error.message;
+            }
+
+            return;
+        }
+
+        if (contactStatus) {
+            contactStatus.style.color = "green";
+            contactStatus.textContent = "Message sent successfully.";
+        }
+
+        contactForm.reset();
+    });
+}
+
+/* ==========================================
+   LOAD SERVICES
+========================================== */
+
+async function loadServices() {
+    if (!servicesGrid) return;
+
+    const { data: services, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        console.error(error);
+
+        servicesGrid.innerHTML =
+            "<p>Unable to load services.</p>";
+
+        return;
+    }
+
+    servicesGrid.innerHTML = "";
+
+    (services || []).forEach(service => {
+        const card = createElement("div", "service-card");
+
+        card.setAttribute("data-aos", "fade-up");
+
+        const icon = createElement("i");
+        icon.className = `fas ${service.icon || ""}`;
+
+        const title = createElement(
+            "h3",
+            "",
+            service.title || ""
+        );
+
+        const description = createElement(
+            "p",
+            "",
+            service.description || ""
+        );
+
+        card.append(icon, title, description);
+
+        servicesGrid.appendChild(card);
+    });
+
+    refreshAOS();
+}
+
+/* ==========================================
+   LOAD TESTIMONIALS
+========================================== */
+
+async function loadTestimonials() {
+    if (!testimonialsGrid) return;
+
+    const { data: testimonials, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+
+        testimonialsGrid.innerHTML =
+            "<p>Unable to load testimonials.</p>";
+
+        return;
+    }
+
+    if (!testimonials || !testimonials.length) {
+        testimonialsGrid.innerHTML =
+            "<p>No testimonials available yet.</p>";
+
+        return;
+    }
+
+    testimonialsGrid.innerHTML = "";
+
+    testimonials.forEach(item => {
+        const card = createElement("div", "testimonial-card");
+
+        card.setAttribute("data-aos", "fade-up");
+
+        const stars = createElement(
+            "div",
+            "stars",
+            "⭐".repeat(Math.max(0, Math.min(5, Number(item.rating) || 5)))
+        );
+
+        const message = createElement(
+            "p",
+            "",
+            `"${item.message || ""}"`
+        );
+
+        const name = createElement(
+            "h4",
+            "",
+            item.name || ""
+        );
+
+        const company = createElement(
+            "small",
+            "",
+            item.company || ""
+        );
+
+        card.append(stars, message, name, company);
+
+        testimonialsGrid.appendChild(card);
+    });
+
+    refreshAOS();
+}
+
+/* ==========================================
+   LOAD PROFILE
+========================================== */
+
+async function loadProfile() {
+    const { data: profile, error } = await supabase
+        .from("profile")
+        .select("*")
+        .limit(1)
+        .maybeSingle();
+
+    if (error || !profile) {
+        if (error) console.error(error);
+        return;
+    }
+
+    const setText = (id, value = "") => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value || "";
+        }
+    };
+
+    const setLink = (id, value = "#") => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.href = value || "#";
+        }
+    };
+
+    setText("profileName", profile.full_name);
+    setText("profileProfession", profile.profession);
+    setText("profileBio", profile.bio);
+    setText("profileLocation", profile.location);
+
+    setText("profileEmail", profile.email);
+    setLink(
+        "profileEmail",
+        profile.email ? `mailto:${profile.email}` : "#"
+    );
+
+    setText("profilePhone", profile.phone);
+    setLink(
+        "profilePhone",
+        profile.phone ? `tel:${profile.phone}` : "#"
+    );
+
+    setLink("facebookLink", profile.facebook);
+    setLink("instagramLink", profile.instagram);
+    setLink("linkedinLink", profile.linkedin);
+    setLink("behanceLink", profile.behance);
+    setLink("whatsappLink", profile.whatsapp);
+    setLink("tiktokLink", profile.tiktok);
+
+    /* PROFILE IMAGES */
+
+    const siteLogo = document.getElementById("siteLogo");
+    const profileImage = document.getElementById("profileImage");
+    const aboutImage = document.getElementById("aboutImage");
+
+    if (siteLogo && profile.logo) {
+        siteLogo.src = profile.logo;
+    }
+
+    if (profileImage && profile.profile_image) {
+        profileImage.src = profile.profile_image;
+    }
+
+    if (aboutImage && profile.about_image) {
+        aboutImage.src = profile.about_image;
+    }
+}
+
+/* ==========================================
+   ACTIVE NAVIGATION
+========================================== */
+
+const sections = document.querySelectorAll("section[id]");
+const navLinks = document.querySelectorAll("#navMenu a");
+
+window.addEventListener("scroll", () => {
+    let current = "";
+
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 120;
+        const sectionHeight = section.offsetHeight;
+
+        if (
+            window.scrollY >= sectionTop &&
+            window.scrollY < sectionTop + sectionHeight
+        ) {
+            current = section.getAttribute("id");
+        }
+    });
+
+    navLinks.forEach(link => {
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === `#${current}`) {
+            link.classList.add("active");
+        }
+    });
+});
+
+/* ==========================================
+   STICKY NAVBAR EFFECT
+========================================== */
+
+const navbar = document.querySelector(".header");
+
+window.addEventListener("scroll", () => {
+    if (!navbar) return;
+
+    navbar.classList.toggle("scrolled", window.scrollY > 50);
+});
+
+/* ==========================================
+   INITIALIZE WEBSITE
+========================================== */
+
+async function initializeWebsite() {
+    try {
+        if (window.AOS) {
+            window.AOS.init({
+                duration: 800,
+                once: true,
+                easing: "ease-in-out"
+            });
+        }
+
+        await Promise.all([
+            loadProjects(),
+            loadServices(),
+            loadTestimonials(),
+            loadProfile()
+        ]);
+
+        console.log("Website loaded successfully.");
+    } catch (error) {
+        console.error("Initialization Error:", error);
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeWebsite
+    );
+} else {
+    initializeWebsite();
+}
+
+/* ==========================================
+   WINDOW LOAD
+========================================== */
+
+window.addEventListener("load", () => {
+    document.body.classList.add("loaded");
+});
+
+console.log("Mr Naths Concept is running.");
 value.trim(),
 
             email:
