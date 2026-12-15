@@ -1,14 +1,38 @@
+
 import supabase from "./supabase.js";
+
+/* ==========================================
+   HELPER FUNCTIONS
+========================================== */
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function showError(message) {
+    alert(message || "Something went wrong. Please try again.");
+}
 
 /* ==========================================
    AUTHENTICATION
 ========================================== */
 
 const {
-    data: { session }
+    data: { session },
+    error: sessionError
 } = await supabase.auth.getSession();
 
-if (!session) {
+if (sessionError || !session) {
     window.location.replace("login.html");
 }
 
@@ -21,16 +45,21 @@ const sections = document.querySelectorAll(".section");
 
 navLinks.forEach(link => {
 
-    link.addEventListener("click", (e) => {
+    link.addEventListener("click", event => {
 
-        e.preventDefault();
+        event.preventDefault();
 
-        navLinks.forEach(item => item.classList.remove("active"));
-        sections.forEach(section => section.classList.remove("active"));
+        navLinks.forEach(item =>
+            item.classList.remove("active")
+        );
+
+        sections.forEach(section =>
+            section.classList.remove("active")
+        );
 
         link.classList.add("active");
 
-        const page = document.getElementById(link.dataset.page);
+        const page = getElement(link.dataset.page);
 
         if (page) {
             page.classList.add("active");
@@ -44,15 +73,20 @@ navLinks.forEach(link => {
    LOGOUT
 ========================================== */
 
-const logoutBtn = document.getElementById("logoutBtn");
+const logoutBtn = getElement("logoutBtn");
 
 if (logoutBtn) {
 
-    logoutBtn.addEventListener("click", async (e) => {
+    logoutBtn.addEventListener("click", async event => {
 
-        e.preventDefault();
+        event.preventDefault();
 
-        await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+            showError(error.message);
+            return;
+        }
 
         window.location.replace("login.html");
 
@@ -64,92 +98,112 @@ if (logoutBtn) {
    PORTFOLIO ELEMENTS
 ========================================== */
 
-const title = document.getElementById("title");
-const description = document.getElementById("description");
-const category = document.getElementById("category");
-const image = document.getElementById("image");
+const title = getElement("title");
+const description = getElement("description");
+const category = getElement("category");
+const image = getElement("image");
 
-const previewImage = document.getElementById("previewImage");
-const previewText = document.getElementById("previewText");
+const previewImage = getElement("previewImage");
+const previewText = getElement("previewText");
 
-const uploadBtn = document.getElementById("uploadBtn");
-const status = document.getElementById("status");
-const gallery = document.getElementById("gallery");
+const uploadBtn = getElement("uploadBtn");
+const status = getElement("status");
+const gallery = getElement("gallery");
+
+let editingId = null;
+let currentImage = "";
 
 /* ==========================================
    SERVICE ELEMENTS
 ========================================== */
 
-const serviceTitle = document.getElementById("serviceTitle");
-const serviceDescription = document.getElementById("serviceDescription");
-const serviceIcon = document.getElementById("serviceIcon");
+const serviceTitle = getElement("serviceTitle");
+const serviceDescription = getElement("serviceDescription");
+const serviceIcon = getElement("serviceIcon");
 
-const saveService = document.getElementById("saveService");
-const servicesList = document.getElementById("servicesList");
+const saveService = getElement("saveService");
+const servicesList = getElement("servicesList");
+
+let editingServiceId = null;
 
 /* ==========================================
    TESTIMONIAL ELEMENTS
 ========================================== */
 
-const clientName = document.getElementById("clientName");
-const clientCompany = document.getElementById("clientCompany");
-const clientMessage = document.getElementById("clientMessage");
-const clientRating = document.getElementById("clientRating");
+const clientName = getElement("clientName");
+const clientCompany = getElement("clientCompany");
+const clientMessage = getElement("clientMessage");
+const clientRating = getElement("clientRating");
 
-const saveTestimonial = document.getElementById("saveTestimonial");
-const testimonialsList = document.getElementById("testimonialsList");
+const saveTestimonial = getElement("saveTestimonial");
+const testimonialsList = getElement("testimonialsList");
+
+let editingTestimonialId = null;
 
 /* ==========================================
    PROFILE ELEMENTS
 ========================================== */
 
-const fullName = document.getElementById("fullName");
-const profession = document.getElementById("profession");
-const bio = document.getElementById("bio");
+const fullName = getElement("fullName");
+const profession = getElement("profession");
+const bio = getElement("bio");
 
-const aboutEmail = document.getElementById("aboutEmail");
-const aboutPhone = document.getElementById("aboutPhone");
-const aboutLocation = document.getElementById("aboutLocation");
+const aboutEmail = getElement("aboutEmail");
+const aboutPhone = getElement("aboutPhone");
+const aboutLocation = getElement("aboutLocation");
 
-const facebook = document.getElementById("facebook");
-const instagram = document.getElementById("instagram");
-const linkedin = document.getElementById("linkedin");
-const behance = document.getElementById("behance");
-const whatsapp = document.getElementById("whatsapp");
-const tiktok = document.getElementById("tiktok");
+const facebook = getElement("facebook");
+const instagram = getElement("instagram");
+const linkedin = getElement("linkedin");
+const behance = getElement("behance");
+const whatsapp = getElement("whatsapp");
+const tiktok = getElement("tiktok");
 
-const logoImage = document.getElementById("logoImage");
-const heroImage = document.getElementById("heroImage");
-const aboutImageUpload = document.getElementById("aboutImageUpload");
+const logoImage = getElement("logoImage");
+const heroImage = getElement("heroImage");
+const aboutImageUpload = getElement("aboutImageUpload");
 
-const saveProfile = document.getElementById("saveProfile");
+const saveProfile = getElement("saveProfile");
+
+/* ==========================================
+   HERO BACKGROUND SLIDESHOW ELEMENTS
+========================================== */
+
+const heroBgImage1 = getElement("heroBgImage1");
+const heroBgImage2 = getElement("heroBgImage2");
+const heroBgImage3 = getElement("heroBgImage3");
+const heroBgImage4 = getElement("heroBgImage4");
+
+const heroBgDuration = getElement("heroBgDuration");
+
+const backgroundUploads = [
+    { input: heroBgImage1, column: "hero_bg_1" },
+    { input: heroBgImage2, column: "hero_bg_2" },
+    { input: heroBgImage3, column: "hero_bg_3" },
+    { input: heroBgImage4, column: "hero_bg_4" }
+];
 
 /* ==========================================
    MESSAGE ELEMENTS
 ========================================== */
 
-const messagesContainer = document.getElementById("messages");
+// Your admin HTML contains two elements with id="messages".
+// This selector targets the inner message display area.
+
+const messagesContainer =
+    document.querySelector('#messages .card [id="messages"]') ||
+    getElement("messages");
+
 const filterButtons = document.querySelectorAll(".filter-btn");
 
 /* ==========================================
    DASHBOARD ELEMENTS
 ========================================== */
 
-const projectCount = document.getElementById("projectCount");
-const messageCount = document.getElementById("messageCount");
-const categoryCount = document.getElementById("categoryCount");
-const todayCount = document.getElementById("todayCount");
-
-/* ==========================================
-   GLOBAL VARIABLES
-========================================== */
-
-let editingId = null;
-let currentImage = "";
-
-let editingServiceId = null;
-
-let editingTestimonialId = null;
+const projectCount = getElement("projectCount");
+const messageCount = getElement("messageCount");
+const categoryCount = getElement("categoryCount");
+const todayCount = getElement("todayCount");
 
 /* ==========================================
    DASHBOARD STATISTICS
@@ -159,29 +213,38 @@ async function loadStats() {
 
     try {
 
-        const { data: projects } = await supabase
-            .from("projects")
-            .select("id, category, created_at");
+        const { data: projects, error: projectError } =
+            await supabase
+                .from("projects")
+                .select("id, category, created_at");
 
-        const { data: messages } = await supabase
-            .from("messages")
-            .select("id");
+        const { data: messages, error: messageError } =
+            await supabase
+                .from("messages")
+                .select("id");
 
-        projectCount.textContent = projects?.length || 0;
+        if (projectError) throw projectError;
+        if (messageError) throw messageError;
 
-        messageCount.textContent = messages?.length || 0;
+        if (projectCount) {
+            projectCount.textContent = projects?.length || 0;
+        }
+
+        if (messageCount) {
+            messageCount.textContent = messages?.length || 0;
+        }
 
         const categories = new Set();
 
         projects?.forEach(project => {
-
             if (project.category) {
                 categories.add(project.category);
             }
-
         });
 
-        categoryCount.textContent = categories.size;
+        if (categoryCount) {
+            categoryCount.textContent = categories.size;
+        }
 
         const today = new Date().toDateString();
 
@@ -189,16 +252,17 @@ async function loadStats() {
             new Date(project.created_at).toDateString() === today
         );
 
-        todayCount.textContent = uploadsToday?.length || 0;
+        if (todayCount) {
+            todayCount.textContent = uploadsToday?.length || 0;
+        }
 
-    } catch (err) {
+    } catch (error) {
 
-        console.error(err);
+        console.error("Dashboard statistics error:", error);
 
     }
 
 }
-
 
 /* ==========================================
    IMAGE PREVIEW
@@ -212,25 +276,95 @@ if (image) {
 
         if (!file) {
 
-            previewImage.style.display = "none";
-            previewText.style.display = "block";
-            return;
+            if (previewImage) previewImage.style.display = "none";
+            if (previewText) previewText.style.display = "block";
 
+            return;
         }
 
         const reader = new FileReader();
 
-        reader.onload = (e) => {
+        reader.onload = event => {
 
-            previewImage.src = e.target.result;
-            previewImage.style.display = "block";
-            previewText.style.display = "none";
+            if (previewImage) {
+                previewImage.src = event.target.result;
+                previewImage.style.display = "block";
+            }
+
+            if (previewText) {
+                previewText.style.display = "none";
+            }
 
         };
 
         reader.readAsDataURL(file);
 
     });
+
+}
+
+/* ==========================================
+   IMAGE UPLOAD FUNCTION
+========================================== */
+
+async function uploadImage(file, prefix) {
+
+    if (!file) return null;
+
+    const safeName = file.name
+        .replace(/[^a-zA-Z0-9._-]/g, "-");
+
+    const filename =
+        `${prefix}-${Date.now()}-${safeName}`;
+
+    const { error } = await supabase.storage
+        .from("portfolio")
+        .upload(filename, file);
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+        .from("portfolio")
+        .getPublicUrl(filename);
+
+    return data.publicUrl;
+
+}
+
+/* ==========================================
+   DELETE IMAGE FROM STORAGE
+========================================== */
+
+async function deleteStorageImage(imageUrl) {
+
+    if (!imageUrl) return;
+
+    try {
+
+        const url = new URL(imageUrl);
+        const marker = "/storage/v1/object/public/portfolio/";
+
+        const position = url.pathname.indexOf(marker);
+
+        if (position === -1) return;
+
+        const filePath = decodeURIComponent(
+            url.pathname.substring(position + marker.length)
+        );
+
+        const { error } = await supabase.storage
+            .from("portfolio")
+            .remove([filePath]);
+
+        if (error) {
+            console.error("Storage deletion error:", error);
+        }
+
+    } catch (error) {
+
+        console.error("Could not delete image:", error);
+
+    }
 
 }
 
@@ -251,12 +385,13 @@ async function loadProjects() {
 
     if (error) {
 
-        gallery.innerHTML = `<p>${error.message}</p>`;
-        return;
+        gallery.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
 
+        return;
     }
 
-    if (!projects.length) {
+    if (!projects || projects.length === 0) {
 
         gallery.innerHTML = "<p>No projects uploaded.</p>";
         return;
@@ -273,28 +408,29 @@ async function loadProjects() {
 
         card.innerHTML = `
 
-            <img src="${project.image}" alt="${project.title}">
+            <img
+                src="${escapeHTML(project.image)}"
+                alt="${escapeHTML(project.title)}">
 
             <div class="project-content">
 
-                <h3>${project.title}</h3>
+                <h3>${escapeHTML(project.title)}</h3>
 
-                <p>${project.description || ""}</p>
+                <p>${escapeHTML(project.description || "")}</p>
 
-                <small>${project.category}</small>
+                <small>${escapeHTML(project.category || "")}</small>
 
                 <div style="display:flex;gap:10px;margin-top:15px;">
 
                     <button
                         class="editProject"
-                        data-id="${project.id}">
+                        data-id="${escapeHTML(project.id)}">
                         Edit
                     </button>
 
                     <button
                         class="deleteProject"
-                        data-id="${project.id}"
-                        data-image="${project.image}">
+                        data-id="${escapeHTML(project.id)}">
                         Delete
                     </button>
 
@@ -308,22 +444,18 @@ async function loadProjects() {
 
     });
 
-    document.querySelectorAll(".editProject").forEach(btn => {
+    gallery.querySelectorAll(".editProject").forEach(button => {
 
-        btn.addEventListener("click", () => {
-
-            editProject(btn.dataset.id);
-
+        button.addEventListener("click", () => {
+            editProject(button.dataset.id);
         });
 
     });
 
-    document.querySelectorAll(".deleteProject").forEach(btn => {
+    gallery.querySelectorAll(".deleteProject").forEach(button => {
 
-        btn.addEventListener("click", () => {
-
-            deleteProject(btn.dataset.id, btn.dataset.image);
-
+        button.addEventListener("click", () => {
+            deleteProject(button.dataset.id);
         });
 
     });
@@ -342,75 +474,435 @@ if (uploadBtn) {
 
 async function saveProject() {
 
+    if (!title || !category || !image || !status) return;
+
+    if (!title.value.trim() || !category.value) {
+
+        status.textContent = "Please enter a title and select a category.";
+        status.style.color = "red";
+
+        return;
+    }
+
+    if (!editingId && !image.files.length) {
+
+        status.textContent = "Please select a project image.";
+        status.style.color = "red";
+
+        return;
+    }
+
     status.textContent = "Processing...";
     status.style.color = "#5B1020";
 
-    let imageUrl = currentImage;
+    uploadBtn.disabled = true;
 
-    if (image.files.length) {
+    try {
 
-        const file = image.files[0];
+        let imageUrl = currentImage;
 
-        const fileName =
-            `${Date.now()}-${file.name.replace(/\s+/g,"-")}`;
+        if (image.files.length) {
 
-        const { error: uploadError } = await supabase.storage
-            .from("portfolio")
-            .upload(fileName, file);
-
-        if (uploadError) {
-
-            status.textContent = uploadError.message;
-            status.style.color = "red";
-            return;
+            imageUrl = await uploadImage(
+                image.files[0],
+                "project"
+            );
 
         }
 
-        const { data } = supabase.storage
-            .from("portfolio")
-            .getPublicUrl(fileName);
+        const project = {
 
-        imageUrl = data.publicUrl;
+            title: title.value.trim(),
+            description: description.value.trim(),
+            category: category.value,
+            image: imageUrl
 
-    }
+        };
 
-    const project = {
+        let result;
 
-        title: title.value.trim(),
-        description: description.value.trim(),
-        category: category.value,
-        image: imageUrl
+        if (editingId) {
 
-    };
+            result = await supabase
+                .from("projects")
+                .update(project)
+                .eq("id", editingId);
 
-    let result;
+        } else {
 
-    if (editingId) {
+            result = await supabase
+                .from("projects")
+                .insert([project]);
 
-        result = await supabase
-            .from("projects")
-            .update(project)
-            .eq("id", editingId);
+        }
 
-    } else {
+        if (result.error) throw result.error;
 
-        result = await supabase
-            .from("projects")
-            .insert([project]);
+        status.textContent = editingId
+            ? "Project updated successfully."
+            : "Project uploaded successfully.";
 
-    }
+        status.style.color = "green";
 
-    if (result.error) {
+        editingId = null;
+        currentImage = "";
 
-        status.textContent = result.error.message;
+        title.value = "";
+        description.value = "";
+        category.selectedIndex = 0;
+        image.value = "";
+
+        if (previewImage) previewImage.style.display = "none";
+        if (previewText) previewText.style.display = "block";
+
+        uploadBtn.textContent = "Upload Project";
+
+        await loadProjects();
+        await loadStats();
+
+    } catch (error) {
+
+        status.textContent = error.message;
         status.style.color = "red";
+
+    } finally {
+
+        uploadBtn.disabled = false;
+
+    }
+
+}
+
+/* ==========================================
+   EDIT PROJECT
+========================================== */
+
+async function editProject(id) {
+
+    const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
         return;
 
     }
 
-    status.textContent = editingId
-        ? "Project updated successfully."
-        : "Project uploaded successfully.";
+    editingId = data.id;
+    currentImage = data.image;
+
+    title.value = data.title || "";
+    description.value = data.description || "";
+    category.value = data.category || "";
+
+    if (previewImage) {
+        previewImage.src = data.image;
+        previewImage.style.display = "block";
+    }
+
+    if (previewText) {
+        previewText.style.display = "none";
+    }
+
+    uploadBtn.textContent = "Update Project";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+/* ==========================================
+   DELETE PROJECT
+========================================== */
+
+async function deleteProject(id) {
+
+    if (!confirm("Delete this project?")) return;
+
+    const { data, error } = await supabase
+        .from("projects")
+        .select("image")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    const { error: deleteError } = await supabase
+        .from("projects")
+        .delete()
+        .eq("id", id);
+
+    if (deleteError) {
+
+        showError(deleteError.message);
+        return;
+
+    }
+
+    await deleteStorageImage(data.image);
+
+    await loadProjects();
+    await loadStats();
+
+}
+
+/* ==========================================
+   SERVICES
+========================================== */
+
+async function loadServices() {
+
+    if (!servicesList) return;
+
+    servicesList.innerHTML = "<p>Loading services...</p>";
+
+    const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .order("created_at", { ascending: true });
+
+    if (error) {
+
+        servicesList.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
+
+        return;
+
+    }
+
+    servicesList.innerHTML = "";
+
+    if (!data || data.length === 0) {
+
+        servicesList.innerHTML = "<p>No services added yet.</p>";
+        return;
+
+    }
+
+    data.forEach(service => {
+
+        const card = document.createElement("div");
+
+        card.className = "project";
+
+        card.innerHTML = `
+
+            <div class="project-content">
+
+                <h3>${escapeHTML(service.title)}</h3>
+
+                <p>${escapeHTML(service.description || "")}</p>
+
+                <small>${escapeHTML(service.icon || "")}</small>
+
+                <div style="display:flex;gap:10px;margin-top:15px;">
+
+                    <button
+                        class="editService"
+                        data-id="${escapeHTML(service.id)}">
+                        Edit
+                    </button>
+
+                    <button
+                        class="deleteService"
+                        data-id="${escapeHTML(service.id)}">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        servicesList.appendChild(card);
+
+    });
+
+    servicesList.querySelectorAll(".editService").forEach(button => {
+
+        button.onclick = () => editService(button.dataset.id);
+
+    });
+
+    servicesList.querySelectorAll(".deleteService").forEach(button => {
+
+        button.onclick = () => deleteService(button.dataset.id);
+
+    });
+
+}
+
+if (saveService) {
+
+    saveService.onclick = async () => {
+
+        const service = {
+
+            title: serviceTitle.value.trim(),
+            description: serviceDescription.value.trim(),
+            icon: serviceIcon.value.trim()
+
+        };
+
+        if (!service.title) {
+
+            alert("Please enter a service title.");
+            return;
+
+        }
+
+        let result;
+
+        if (editingServiceId) {
+
+            result = await supabase
+                .from("services")
+                .update(service)
+                .eq("id", editingServiceId);
+
+        } else {
+
+            result = await supabase
+                .from("services")
+                .insert([service]);
+
+        }
+
+        if (result.error) {
+
+            showError(result.error.message);
+            return;
+
+        }
+
+        editingServiceId = null;
+
+        serviceTitle.value = "";
+        serviceDescription.value = "";
+        serviceIcon.value = "";
+
+        saveService.textContent = "Save Service";
+
+        await loadServices();
+
+    };
+
+}
+
+async function editService(id) {
+
+    const { data, error } = await supabase
+        .from("services")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    editingServiceId = id;
+
+    serviceTitle.value = data.title || "";
+    serviceDescription.value = data.description || "";
+    serviceIcon.value = data.icon || "";
+
+    saveService.textContent = "Update Service";
+
+}
+
+async function deleteService(id) {
+
+    if (!confirm("Delete this service?")) return;
+
+    const { error } = await supabase
+        .from("services")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+
+        showError(error.message);
+        return;
+
+    }
+
+    await loadServices();
+
+}
+
+/* ==========================================
+   TESTIMONIALS
+========================================== */
+
+async function loadTestimonials() {
+
+    if (!testimonialsList) return;
+
+    testimonialsList.innerHTML = "<p>Loading testimonials...</p>";
+
+    const { data, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+
+        testimonialsList.innerHTML =
+            `<p>${escapeHTML(error.message)}</p>`;
+
+        return;
+
+    }
+
+    testimonialsList.innerHTML = "";
+
+    if (!data || data.length === 0) {
+
+        testimonialsList.innerHTML =
+            "<p>No testimonials added yet.</p>";
+
+        return;
+
+    }
+
+    data.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "project";
+
+        const rating = Math.max(
+            0,
+            Math.min(5, Number(item.rating) || 0)
+        );
+
+        card.innerHTML = `
+
+            <div class="project-content">
+
+                <h3>${escapeHTML(item.name)}</h3>
+
+                <small>${escapeHTML(item.company || "")}</small>
+
+                <p>${escapeHTML(item.message)}</p>
+
+      : "Project uploaded successfully.";
 
     status.style.color = "green";
 
