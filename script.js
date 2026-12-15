@@ -3,7 +3,7 @@ import supabase from "./supabase.js";
 
 /* ==========================================
    MR NATHS CONCEPT - MAIN WEBSITE SCRIPT
-   Stable initialization and error handling
+   Portfolio + Social Sharing + Supabase
 ========================================== */
 
 /* ==========================================
@@ -181,8 +181,6 @@ function initializeLightbox() {
 
 /* ==========================================
    HERO IMAGE SLIDESHOW
-   Reads hero_bg_1 through hero_bg_4
-   from the profile table.
 ========================================== */
 
 function initializeHeroSlideshow(profile) {
@@ -210,7 +208,6 @@ function initializeHeroSlideshow(profile) {
             heroSlideTimer = null;
         }
 
-        // Create the slideshow layer only once.
         let slideshow = hero.querySelector(".hero-slideshow");
 
         if (!slideshow) {
@@ -221,7 +218,6 @@ function initializeHeroSlideshow(profile) {
             hero.prepend(slideshow);
         }
 
-        // Add slideshow styling without changing the HTML.
         if (!document.getElementById("hero-slideshow-styles")) {
             const style = document.createElement("style");
 
@@ -289,7 +285,6 @@ function initializeHeroSlideshow(profile) {
 
         const savedDuration = Number(profile.hero_bg_duration);
 
-        // Duration is interpreted in seconds.
         const duration = Number.isFinite(savedDuration)
             ? Math.max(3, Math.min(savedDuration, 60))
             : 6;
@@ -307,6 +302,256 @@ function initializeHeroSlideshow(profile) {
     } catch (error) {
         console.error("Hero slideshow error:", error);
     }
+}
+
+/* ==========================================
+   PORTFOLIO SOCIAL MEDIA SHARING
+========================================== */
+
+function getPortfolioShareUrl() {
+    return window.location.href.split("#")[0];
+}
+
+/* Download image as a file for devices
+   that do not support direct image sharing. */
+
+async function downloadPortfolioImage(project) {
+    try {
+        const response = await fetch(project.image);
+
+        if (!response.ok) {
+            throw new Error("Image download failed.");
+        }
+
+        const blob = await response.blob();
+
+        const mimeType = blob.type || "image/jpeg";
+
+        const extension = mimeType.includes("png")
+            ? "png"
+            : mimeType.includes("webp")
+                ? "webp"
+                : "jpg";
+
+        const imageFile = new File(
+            [blob],
+            `${(project.title || "Mr-Naths-Design")
+                .replace(/[^a-z0-9]/gi, "-")}.${extension}`,
+            { type: mimeType }
+        );
+
+        const temporaryUrl = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = temporaryUrl;
+        link.download = imageFile.name;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => {
+            URL.revokeObjectURL(temporaryUrl);
+        }, 2000);
+
+    } catch (error) {
+        console.error("Image download error:", error);
+
+        window.open(project.image, "_blank");
+    }
+}
+
+/* Create social sharing panel. */
+
+function openShareLinks(project) {
+    const imageUrl = project.image;
+    const websiteUrl = getPortfolioShareUrl();
+
+    const title = project.title || "Mr Naths Concept Design";
+
+    const shareText =
+        `Check out this design: ${title} by Mr Naths Concept.`;
+
+    const encodedText = encodeURIComponent(
+        `${shareText}\n${imageUrl}\n${websiteUrl}`
+    );
+
+    const encodedImage = encodeURIComponent(imageUrl);
+
+    const links = [
+        {
+            name: "WhatsApp",
+            url: `https://wa.me/?text=${encodedText}`
+        },
+        {
+            name: "Facebook",
+            url: `https://www.facebook.com/sharer/sharer.php?u=${encodedImage}`
+        },
+        {
+            name: "Telegram",
+            url: `https://t.me/share/url?url=${encodedImage}&text=${encodeURIComponent(shareText)}`
+        },
+        {
+            name: "X (Twitter)",
+            url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodedImage}`
+        },
+        {
+            name: "LinkedIn",
+            url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedImage}`
+        },
+        {
+            name: "Pinterest",
+            url: `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(websiteUrl)}&media=${encodedImage}&description=${encodeURIComponent(shareText)}`
+        }
+    ];
+
+    const panel = document.createElement("div");
+
+    panel.className = "portfolio-share-panel";
+
+    const heading = document.createElement("div");
+    heading.className = "share-panel-heading";
+
+    const headingText = document.createElement("strong");
+    headingText.textContent = "Share This Design";
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "share-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close sharing panel");
+
+    closeButton.addEventListener("click", () => {
+        panel.remove();
+    });
+
+    heading.appendChild(headingText);
+    heading.appendChild(closeButton);
+
+    panel.appendChild(heading);
+
+    const socialLinks = document.createElement("div");
+    socialLinks.className = "share-panel-links";
+
+    links.forEach(item => {
+        const link = document.createElement("a");
+
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.name;
+
+        socialLinks.appendChild(link);
+    });
+
+    panel.appendChild(socialLinks);
+
+    const note = document.createElement("p");
+    note.className = "share-note";
+    note.textContent =
+        "For Instagram and TikTok, use your phone's sharing menu or download the image and upload it directly.";
+
+    panel.appendChild(note);
+
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "download-share-image";
+    downloadButton.textContent = "Download Design Image";
+
+    downloadButton.addEventListener("click", () => {
+        downloadPortfolioImage(project);
+    });
+
+    panel.appendChild(downloadButton);
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "copy-share-link";
+    copyButton.textContent = "Copy Portfolio Link";
+
+    copyButton.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(websiteUrl);
+            copyButton.textContent = "Link Copied!";
+        } catch (error) {
+            window.prompt("Copy this portfolio link:", websiteUrl);
+        }
+    });
+
+    panel.appendChild(copyButton);
+
+    return panel;
+}
+
+/* Share actual portfolio image. */
+
+async function shareProject(project, card) {
+    if (!project.image) {
+        alert("This portfolio image is unavailable.");
+        return;
+    }
+
+    const title = project.title || "Mr Naths Concept Design";
+    const websiteUrl = getPortfolioShareUrl();
+
+    const shareText =
+        `${title} by Mr Naths Concept.\nVisit: ${websiteUrl}`;
+
+    try {
+        if (navigator.share && navigator.canShare) {
+            const response = await fetch(project.image);
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve portfolio image.");
+            }
+
+            const blob = await response.blob();
+
+            const mimeType = blob.type || "image/jpeg";
+
+            const extension = mimeType.includes("png")
+                ? "png"
+                : mimeType.includes("webp")
+                    ? "webp"
+                    : "jpg";
+
+            const file = new File(
+                [blob],
+                `${title.replace(/[^a-z0-9]/gi, "-")}.${extension}`,
+                { type: mimeType }
+            );
+
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title,
+                    text: shareText,
+                    files: [file]
+                });
+
+                return;
+            }
+
+            await navigator.share({
+                title,
+                text: `${shareText}\nImage: ${project.image}`,
+                url: project.image
+            });
+
+            return;
+        }
+
+    } catch (error) {
+        if (error.name === "AbortError") return;
+
+        console.warn("Native sharing unavailable:", error);
+    }
+
+    document.querySelectorAll(".portfolio-share-panel").forEach(panel => {
+        panel.remove();
+    });
+
+    card.appendChild(openShareLinks(project));
 }
 
 /* ==========================================
@@ -347,6 +592,27 @@ function createProjectCard(project) {
     if (project.description) {
         details.appendChild(description);
     }
+
+    const shareButton = document.createElement("button");
+
+    shareButton.type = "button";
+    shareButton.className = "portfolio-share-btn";
+
+    shareButton.innerHTML = `
+        <i class="fa-solid fa-share-nodes"></i>
+        Share Design
+    `;
+
+    shareButton.setAttribute(
+        "aria-label",
+        `Share ${project.title || "portfolio design"}`
+    );
+
+    shareButton.addEventListener("click", () => {
+        shareProject(project, card);
+    });
+
+    details.appendChild(shareButton);
 
     card.appendChild(image);
     card.appendChild(details);
@@ -548,7 +814,6 @@ function getServiceIconClass(iconValue) {
 
     if (!value) return "";
 
-    // Already contains a Font Awesome style prefix.
     if (
         value.includes("fa-solid") ||
         value.includes("fa-regular") ||
@@ -560,7 +825,6 @@ function getServiceIconClass(iconValue) {
         return value;
     }
 
-    // Plain class such as fa-palette.
     if (value.startsWith("fa-")) {
         return `fa-solid ${value}`;
     }
@@ -739,10 +1003,8 @@ async function loadProfile() {
             phoneElement.href = `tel:${data.phone}`;
         }
 
-        // Load the four admin-uploaded hero images.
         initializeHeroSlideshow(data);
 
-        // Update footer profile information if those IDs exist.
         setText("footerEmail", data.email);
         setText("profileEmailFooter", data.email);
         setText("footerPhone", data.phone);
@@ -877,8 +1139,6 @@ function initializeScrollTop() {
 
 /* ==========================================
    SAFE WEBSITE INITIALIZATION
-   A failure in one section does not prevent
-   the other sections from loading.
 ========================================== */
 
 async function runSafely(name, task) {
@@ -908,7 +1168,6 @@ async function initializeWebsite() {
     console.log("Mr Naths Concept website initialization complete.");
 }
 
-// Start only after the HTML has been parsed.
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeWebsite, {
         once: true
