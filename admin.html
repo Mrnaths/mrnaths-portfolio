@@ -385,8 +385,9 @@
         }
 
 
+
 /* ==========================================
-   PORTFOLIO IMAGE ALIGNMENT
+   PORTFOLIO CARDS - FINAL ALIGNMENT
 ========================================== */
 
 #gallery {
@@ -398,61 +399,119 @@
 }
 
 #gallery > * {
-    width: 100%;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
+    width: 100%;
     box-sizing: border-box;
 }
 
-#gallery .gallery-item,
-#gallery .admin-item {
+#gallery .gallery-item {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
     background: #fff;
     border: 1px solid #eee;
     border-radius: 12px;
-    overflow: hidden;
-    width: 100%;
-    min-width: 0;
     box-shadow: 0 3px 12px rgba(0,0,0,0.05);
 }
 
-#gallery img {
+#gallery .gallery-item img {
     display: block;
     width: 100%;
+    height: 300px;
     max-width: 100%;
-    height: 240px;
     object-fit: contain;
     object-position: center;
-    background: #f3f3f3;
+    background: #fff;
     margin: 0;
 }
 
 #gallery .gallery-item-content {
-    padding: 14px;
+    padding: 15px;
+    width: 100%;
     overflow-wrap: anywhere;
 }
 
-#gallery h4,
-#gallery p {
-    overflow-wrap: anywhere;
+#gallery .gallery-item-content h4 {
+    color: #5B1020;
+    font-size: 15px;
+    margin-bottom: 8px;
 }
 
+#gallery .gallery-item-content p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+/* Mobile */
 @media (max-width: 768px) {
     #gallery {
-        grid-template-columns: 1fr;
-        gap: 16px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
     }
 
-    #gallery img {
-        height: 230px;
+    #gallery .gallery-item img {
+        height: 280px;
     }
 }
 
+/* Desktop */
 @media (min-width: 769px) {
     #gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    #gallery .gallery-item img {
+        height: 320px;
+    }
 }
+
+/* ==========================================
+   PORTFOLIO EDIT AND DELETE BUTTONS
+========================================== */
+
+#gallery button,
+#servicesList button {
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 9px 16px !important;
+    margin: 8px 7px 3px 0 !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* EDIT */
+#gallery button:first-of-type,
+#servicesList button:first-of-type {
+    background: #5B1020 !important;
+    color: #fff !important;
+}
+
+/* DELETE */
+#gallery button:last-of-type,
+#servicesList button:last-of-type {
+    background: #fff0f0 !important;
+    color: #c62828 !important;
+    border: 1px solid #f0caca !important;
+}
+
+#gallery button:first-of-type:hover,
+#servicesList button:first-of-type:hover {
+    background: #3d0b16 !important;
+    transform: translateY(-2px);
+}
+
+#gallery button:last-of-type:hover,
+#servicesList button:last-of-type:hover {
+    background: #c62828 !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+}
+
 
         /* SERVICES AND TESTIMONIALS */
 
