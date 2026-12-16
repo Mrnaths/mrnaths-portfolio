@@ -384,58 +384,75 @@
             font-size: 11px;
         }
 
-        /* PORTFOLIO */
 
-        .portfolio-form {
-            max-width: 850px;
-        }
+/* ==========================================
+   PORTFOLIO IMAGE ALIGNMENT
+========================================== */
 
-        .image-preview {
-            margin-top: 12px;
-            min-height: 80px;
-        }
+#gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    align-items: start;
+}
 
-        #previewImage {
-            max-width: 220px;
-            max-height: 180px;
-            object-fit: contain;
-            border-radius: 8px;
-            display: none;
-        }
+#gallery > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
 
-        #previewText {
-            color: var(--muted);
-            font-size: 12px;
-        }
+#gallery .gallery-item,
+#gallery .admin-item {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    overflow: hidden;
+    width: 100%;
+    min-width: 0;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
 
-        #status {
-            display: block;
-            margin-top: 12px;
-            font-size: 13px;
-        }
+#gallery img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 240px;
+    object-fit: contain;
+    object-position: center;
+    background: #f3f3f3;
+    margin: 0;
+}
 
-        #gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 18px;
-        }
+#gallery .gallery-item-content {
+    padding: 14px;
+    overflow-wrap: anywhere;
+}
 
-        .gallery-item {
-            background: white;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-        }
+#gallery h4,
+#gallery p {
+    overflow-wrap: anywhere;
+}
 
-        .gallery-item img {
-            width: 100%;
-            height: 170px;
-            object-fit: cover;
-        }
+@media (max-width: 768px) {
+    #gallery {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
 
-        .gallery-item-content {
-            padding: 13px;
-        }
+    #gallery img {
+        height: 230px;
+    }
+}
+
+@media (min-width: 769px) {
+    #gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
         /* SERVICES AND TESTIMONIALS */
 
@@ -464,6 +481,84 @@
             margin-bottom: 12px;
             overflow-wrap: anywhere;
         }
+
+/* ==========================================
+   SERVICES MANAGEMENT BUTTONS
+========================================== */
+
+#servicesList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+#servicesList > *,
+#servicesList .admin-item {
+    min-width: 0;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+#servicesList h4 {
+    color: #5B1020;
+    font-size: 15px;
+    margin-bottom: 9px;
+}
+
+#servicesList p {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+#servicesList button {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 16px;
+    margin: 5px 7px 0 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+#servicesList button:first-of-type {
+    background: #5B1020;
+    color: #fff;
+}
+
+#servicesList button:first-of-type:hover {
+    background: #3d0b16;
+    transform: translateY(-2px);
+}
+
+#servicesList button:last-of-type {
+    background: #fff0f0;
+    color: #c62828;
+    border: 1px solid #f0caca;
+}
+
+#servicesList button:last-of-type:hover {
+    background: #c62828;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    #servicesList {
+        grid-template-columns: 1fr;
+    }
+
+    #servicesList button {
+        padding: 10px 17px;
+    }
+}
 
         /* MESSAGES */
 
