@@ -2563,3 +2563,23 @@ padding: 32px 18px 42px;
     }
 }
 
+/* Clickable service cards */
+.service-card {
+    cursor: pointer;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,.15);
+}
+
+/* Smooth scroll to contact section */
+html {
+    scroll-behavior: smooth;
+}
+
+#contact {
+    scroll-margin-top: 90px;
+}
+
