@@ -245,36 +245,69 @@ const gallery = getElement("gallery");
 let editingId = null;
 let currentImage = "";
 
+
 /* ==========================================
-   PORTFOLIO IMAGE PREVIEW
+   PROJECT IMAGE PREVIEW
 ========================================== */
 
-if (image) {
-    image.addEventListener("change", () => {
-        const file = getFile(image);
+const projectImageInput = document.getElementById("image");
+const projectPreviewImage = document.getElementById("previewImage");
+const projectPreviewText = document.getElementById("previewText");
+
+if (projectImageInput && projectPreviewImage) {
+
+    projectPreviewImage.style.display = "none";
+    projectPreviewImage.removeAttribute("src");
+
+    projectImageInput.addEventListener("change", function () {
+
+        const file = this.files && this.files[0];
 
         if (!file) {
-            if (previewImage) previewImage.style.display = "none";
-            if (previewText) previewText.style.display = "block";
+            projectPreviewImage.removeAttribute("src");
+            projectPreviewImage.style.display = "none";
+
+            if (projectPreviewText) {
+                projectPreviewText.textContent =
+                    "Image preview will appear here.";
+            }
+
             return;
         }
 
-        const reader = new FileReader();
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image file.");
+            this.value = "";
+            return;
+        }
 
-        reader.onload = event => {
-            if (previewImage) {
-                previewImage.src = event.target.result;
-                previewImage.style.display = "block";
+        const imageURL = URL.createObjectURL(file);
+
+        projectPreviewImage.onload = function () {
+            projectPreviewImage.style.display = "block";
+
+            if (projectPreviewText) {
+                projectPreviewText.textContent = "";
             }
 
-            if (previewText) {
-                previewText.style.display = "none";
-            }
+            URL.revokeObjectURL(imageURL);
         };
 
-        reader.readAsDataURL(file);
+        projectPreviewImage.onerror = function () {
+            projectPreviewImage.style.display = "none";
+
+            if (projectPreviewText) {
+                projectPreviewText.textContent =
+                    "Unable to preview this image. Please select another.";
+            }
+
+            URL.revokeObjectURL(imageURL);
+        };
+
+        projectPreviewImage.src = imageURL;
     });
 }
+
 
 /* ==========================================
    LOAD PORTFOLIO PROJECTS
