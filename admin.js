@@ -48,6 +48,7 @@ const {
 
 if (sessionError || !session) {
     window.location.replace("login.html");
+    throw new Error("Admin authentication required.");
 }
 
 /* ==========================================
@@ -630,16 +631,12 @@ async function saveProfileData() {
             hero_bg_duration: Number(heroBgDuration?.value) || 5
         };
 
-        /* Upload logo */
-
         if (getFile(logoImage)) {
             profileData.logo = await uploadImage(
                 getFile(logoImage),
                 "logo"
             );
         }
-
-        /* Upload hero profile image */
 
         if (getFile(heroImage)) {
             profileData.profile_image = await uploadImage(
@@ -648,16 +645,12 @@ async function saveProfileData() {
             );
         }
 
-        /* Upload About image */
-
         if (getFile(aboutImageUpload)) {
             profileData.about_image = await uploadImage(
                 getFile(aboutImageUpload),
                 "about"
             );
         }
-
-        /* Upload four background images */
 
         for (const item of backgroundUploads) {
             const file = getFile(item.input);
@@ -669,8 +662,6 @@ async function saveProfileData() {
                 );
             }
         }
-
-        /* Save profile data */
 
         let result;
 
@@ -692,8 +683,6 @@ async function saveProfileData() {
         if (result.error) throw result.error;
 
         await loadProfile();
-
-        /* Clear file inputs */
 
         [
             logoImage,
@@ -1097,9 +1086,6 @@ async function deleteTestimonial(id) {
    MESSAGE ELEMENTS
 ========================================== */
 
-// The HTML contains an outer section and an inner div
-// with the same ID. Target the inner div deliberately.
-
 const messagesContainer =
     document.querySelector('#messages .card > #messages') ||
     document.querySelector('#messages .card div[id="messages"]');
@@ -1272,6 +1258,319 @@ async function deleteMessage(id) {
 
     await loadMessages();
     await loadStats();
+}
+
+/* ==========================================
+   VISITORS & ANALYTICS
+========================================== */
+
+const totalVisits = getElement("totalVisits");
+const uniqueVisitors = getElement("uniqueVisitors");
+const visitorsToday = getElement("visitorsToday");
+const visitorsWeek = getElement("visitorsWeek");
+const visitorsMonth = getElement("visitorsMonth");
+const newVisitors = getElement("newVisitors");
+const returningVisitors = getElement("returningVisitors");
+
+const deviceBreakdown = getElement("deviceBreakdown");
+const browserBreakdown = getElement("browserBreakdown");
+const osBreakdown = getElement("osBreakdown");
+const sourceBreakdown = getElement("sourceBreakdown");
+
+const visitorRecords = getElement("visitorRecords");
+const visitorStatus = getElement("visitorStatus");
+const refreshVisitors = getElement("refreshVisitors");
+
+let visitorAnalyticsLoaded = false;
+let visitorAnalyticsLoading = false;
+
+function countUniqueVisitors(records) {
+    return new Set(
+        records.map(record => record.visitor_id).filter(Boolean)
+    ).size;
+}
+
+function countVisitorsFrom(records, startDate) {
+    const filtered = records.filter(record =>
+        new Date(record.created_at) >= startDate
+    );
+
+    return countUniqueVisitors(filtered);
+}
+
+function renderAnalyticsBreakdown(container, field, records) {
+    if (!container) return;
+
+    const counts = {};
+
+    records.forEach(record => {
+        const value = record[field] || "Unknown";
+
+        counts[value] = (counts[value] || 0) + 1;
+    });
+
+    const entries = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) {
+        container.innerHTML = "<p>No records available yet.</p>";
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="analytics-breakdown">
+            ${entries.map(([name, count]) => `
+                <div class="analytics-row">
+                    <span>${escapeHTML(name)}</span>
+                    <strong>${count}</strong>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function renderSourceBreakdown(records) {
+    if (!sourceBreakdown) return;
+
+    const counts = {};
+
+    records.forEach(record => {
+        const source = record.referrer_host || "Direct";
+
+        counts[source] = (counts[source] || 0) + 1;
+    });
+
+    const entries = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1]);
+
+    if (!entries.length) {
+        sourceBreakdown.innerHTML =
+            "<p>No traffic sources available yet.</p>";
+        return;
+    }
+
+    sourceBreakdown.innerHTML = `
+        <div class="analytics-breakdown">
+            ${entries.map(([name, count]) => `
+                <div class="analytics-row">
+                    <span>${escapeHTML(name)}</span>
+                    <strong>${count} visits</strong>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function renderVisitorStatistics(records) {
+    const now = new Date();
+
+    const todayStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+    const weekStart = new Date(todayStart);
+    weekStart.setDate(weekStart.getDate() - 6);
+
+    const monthStart = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        1
+    );
+
+    const visitorPageViews = {};
+
+    records.forEach(record => {
+        if (!record.visitor_id) return;
+
+        visitorPageViews[record.visitor_id] =
+            (visitorPageViews[record.visitor_id] || 0) + 1;
+    });
+
+    const allUnique = Object.keys(visitorPageViews).length;
+
+    const returning = Object.values(visitorPageViews)
+        .filter(count => count > 1).length;
+
+    const newCount = Math.max(0, allUnique - returning);
+
+    if (totalVisits) {
+        totalVisits.textContent = records.length;
+    }
+
+    if (uniqueVisitors) {
+        uniqueVisitors.textContent = allUnique;
+    }
+
+    if (visitorsToday) {
+        visitorsToday.textContent =
+            countVisitorsFrom(records, todayStart);
+    }
+
+    if (visitorsWeek) {
+        visitorsWeek.textContent =
+            countVisitorsFrom(records, weekStart);
+    }
+
+    if (visitorsMonth) {
+        visitorsMonth.textContent =
+            countVisitorsFrom(records, monthStart);
+    }
+
+    if (newVisitors) {
+        newVisitors.textContent = newCount;
+    }
+
+    if (returningVisitors) {
+        returningVisitors.textContent = returning;
+    }
+
+    renderAnalyticsBreakdown(
+        deviceBreakdown,
+        "device_type",
+        records
+    );
+
+    renderAnalyticsBreakdown(
+        browserBreakdown,
+        "browser",
+        records
+    );
+
+    renderAnalyticsBreakdown(
+        osBreakdown,
+        "operating_system",
+        records
+    );
+
+    renderSourceBreakdown(records);
+}
+
+function renderVisitorRecords(records) {
+    if (!visitorRecords) return;
+
+    if (!records.length) {
+        visitorRecords.innerHTML = `
+            <tr>
+                <td colspan="6">No visitor records found yet.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    visitorRecords.innerHTML = records.map(record => {
+        const date = new Date(record.created_at);
+
+        return `
+            <tr>
+                <td>${escapeHTML(date.toLocaleString())}</td>
+
+                <td>${escapeHTML(record.page_path || "/")}</td>
+
+                <td>${escapeHTML(record.device_type || "Unknown")}</td>
+
+                <td>${escapeHTML(record.browser || "Unknown")}</td>
+
+                <td>${escapeHTML(record.operating_system || "Unknown")}</td>
+
+                <td>${escapeHTML(record.referrer_host || "Direct")}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function loadVisitorAnalytics() {
+    if (visitorAnalyticsLoading) return;
+
+    visitorAnalyticsLoading = true;
+
+    if (visitorStatus) {
+        visitorStatus.textContent = "Loading visitor analytics...";
+    }
+
+    if (visitorRecords) {
+        visitorRecords.innerHTML = `
+            <tr>
+                <td colspan="6">Loading visitor records...</td>
+            </tr>
+        `;
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from("site_visits")
+            .select(`
+                id,
+                visitor_id,
+                session_id,
+                page_path,
+                page_title,
+                referrer_host,
+                device_type,
+                browser,
+                operating_system,
+                created_at
+            `)
+            .order("created_at", { ascending: false })
+            .limit(5000);
+
+        if (error) throw error;
+
+        const records = data || [];
+
+        renderVisitorStatistics(records);
+        renderVisitorRecords(records);
+
+        visitorAnalyticsLoaded = true;
+
+        if (visitorStatus) {
+            visitorStatus.textContent =
+                `Showing ${records.length} recent page-view records.`;
+        }
+
+    } catch (error) {
+        console.error("Visitor analytics error:", error);
+
+        if (visitorStatus) {
+            visitorStatus.textContent =
+                "Could not load visitor analytics: " + error.message;
+        }
+
+        if (visitorRecords) {
+            visitorRecords.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        Unable to load visitor records.
+                        Check your Supabase table and admin permissions.
+                    </td>
+                </tr>
+            `;
+        }
+
+    } finally {
+        visitorAnalyticsLoading = false;
+    }
+}
+
+/* ==========================================
+   VISITOR ANALYTICS NAVIGATION
+========================================== */
+
+const visitorsLink = document.querySelector(
+    '[data-page="visitors"]'
+);
+
+if (visitorsLink) {
+    visitorsLink.addEventListener("click", () => {
+        loadVisitorAnalytics();
+    });
+}
+
+if (refreshVisitors) {
+    refreshVisitors.addEventListener("click", () => {
+        loadVisitorAnalytics();
+    });
 }
 
 /* ==========================================
