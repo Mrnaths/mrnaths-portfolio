@@ -891,6 +891,30 @@ async function loadServices() {
 }
 
 /* ==========================================
+   CLICKABLE SERVICES — SCROLL TO CONTACT
+========================================== */
+
+function activateServiceCards() {
+    const serviceCards = document.querySelectorAll(".service-card");
+    const contactSection = document.querySelector("#contact");
+
+    if (!contactSection) return;
+
+    serviceCards.forEach(card => {
+        card.style.cursor = "pointer";
+
+        card.addEventListener("click", () => {
+            contactSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    });
+}
+
+activateServiceCards();
+
+/* ==========================================
    LOAD TESTIMONIALS
 ========================================== */
 
