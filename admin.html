@@ -674,6 +674,19 @@
                 grid-template-columns: 1fr;
             }
         }
+.sidebar {
+    transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+}
     </style>
 </head>
 
