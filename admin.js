@@ -1603,6 +1603,25 @@ async function initializeAdmin() {
     console.log("Mr Naths Concept Admin ready.");
 }
 
+/* ==========================================
+   MOBILE SIDEBAR AUTO-CLOSE
+========================================== */
+
+document.querySelectorAll(".sidebar-menu a[data-page]").forEach(link => {
+
+    link.addEventListener("click", function () {
+
+        // Close the sidebar after selecting a page
+        const sidebar = document.getElementById("sidebar");
+
+        if (sidebar) {
+            sidebar.classList.remove("open");
+        }
+
+    });
+
+});
+
 if (session) {
     initializeAdmin();
 }
