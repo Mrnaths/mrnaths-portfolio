@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Mr Naths Concept Admin</title>
+    <title>Mr Naths Concept | Admin Dashboard</title>
+
+    <meta name="description" content="Mr Naths Concept Admin Dashboard">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,76 +19,187 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
+        :root {
+            --primary: #5B1020;
+            --primary-dark: #3d0b16;
+            --accent: #FFD166;
+            --background: #f5f5f7;
+            --white: #ffffff;
+            --text: #252525;
+            --muted: #777;
+            --border: #e8e8e8;
+            --danger: #dc3545;
+            --success: #198754;
+        }
+
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: "Poppins", sans-serif;
         }
 
         body {
-            background: #f4f6f9;
-            color: #333;
-            overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: var(--background);
+            color: var(--text);
         }
 
-        :root {
-            --primary: #5B1020;
-            --accent: #FFD166;
-            --white: #fff;
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
         }
 
         /* SIDEBAR */
 
         .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: var(--white);
             position: fixed;
             top: 0;
             left: 0;
-            width: 260px;
             height: 100vh;
-            background: var(--primary);
-            color: var(--white);
-            padding: 30px 20px;
             overflow-y: auto;
             z-index: 1000;
+            transition: 0.3s;
         }
 
-        .sidebar h2 {
-            font-size: 25px;
-            margin-bottom: 35px;
+        .sidebar-brand {
+            padding: 25px 18px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
         }
 
-        .sidebar ul {
+        .sidebar-brand h2 {
+            font-size: 21px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #f1dfe3;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
             list-style: none;
+            padding: 20px 12px;
         }
 
-        .sidebar li {
-            margin-bottom: 15px;
+        .sidebar-menu li {
+            margin-bottom: 7px;
         }
 
-        .sidebar a {
+        .sidebar-menu a {
             display: flex;
             align-items: center;
             gap: 13px;
-            padding: 13px 15px;
-            border-radius: 8px;
-            color: var(--white);
+            color: #f5e9ec;
             text-decoration: none;
-            transition: .3s;
+            padding: 13px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: 0.25s;
         }
 
-        .sidebar a:hover,
-        .sidebar a.active {
+        .sidebar-menu a i {
+            width: 20px;
+            font-size: 16px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
             background: var(--accent);
             color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-bottom {
+            padding: 15px 12px 25px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .sidebar-bottom a {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 13px;
+            text-decoration: none;
+            color: white;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .sidebar-bottom a:hover {
+            background: rgba(255,255,255,0.12);
         }
 
         /* MAIN CONTENT */
 
-        .main {
+        .main-content {
+            width: calc(100% - 260px);
             margin-left: 260px;
-            padding: 35px;
             min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .topbar h2 {
+            color: var(--primary);
+            font-size: 19px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: 0;
+            background: none;
+            color: var(--primary);
+            font-size: 22px;
+        }
+
+        .content-area {
+            padding: 30px;
         }
 
         .section {
@@ -98,243 +211,467 @@
         }
 
         .section-heading {
-            color: var(--primary);
-            margin-bottom: 22px;
+            margin-bottom: 25px;
         }
+
+        .section-heading h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* CARDS */
 
         .card {
             background: var(--white);
-            padding: 25px;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.035);
             margin-bottom: 25px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,.06);
-        }
-
-        .card h2 {
-            color: var(--primary);
-            margin-bottom: 20px;
         }
 
         .card h3 {
-            margin-bottom: 12px;
-        }
-
-        /* INPUTS */
-
-        input,
-        textarea,
-        select {
-            display: block;
-            width: 100%;
-            padding: 14px;
-            margin-top: 8px;
+            color: var(--primary);
+            font-size: 16px;
             margin-bottom: 18px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            outline: none;
-            font-size: 14px;
-            background: #fff;
         }
-
-        input:focus,
-        textarea:focus,
-        select:focus {
-            border-color: var(--primary);
-        }
-
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        label {
-            display: block;
-            font-weight: 500;
-            margin-top: 12px;
-        }
-
-        /* BUTTONS */
-
-        button {
-            background: var(--primary);
-            color: white;
-            padding: 13px 22px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: .3s;
-        }
-
-        button:hover {
-            background: #7b1730;
-        }
-
-        button:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
-        /* DASHBOARD */
 
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 18px;
+            margin-bottom: 25px;
         }
 
         .stat-card {
-            background: white;
-            padding: 25px;
+            background: var(--white);
             border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,.05);
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.035);
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
-        .stat-card i {
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: #f8e9ed;
             color: var(--primary);
-            font-size: 25px;
-            margin-bottom: 15px;
+            font-size: 20px;
         }
 
         .stat-card h3 {
-            font-size: 27px;
+            font-size: 23px;
             color: var(--primary);
+            margin: 0;
         }
 
-        /* GALLERY */
+        .stat-card p {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
 
-        .gallery {
+        /* FORMS */
+
+        .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
         }
 
-        .project {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+        .form-group {
+            margin-bottom: 17px;
         }
 
-        .project img {
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 7px;
+            color: #444;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
             width: 100%;
-            height: 220px;
-            object-fit: cover;
+            padding: 12px 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            background: #fff;
+            outline: none;
+            font-size: 13px;
+            color: var(--text);
         }
 
-        .project-content {
-            padding: 18px;
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
         }
 
-        .project-content h3 {
-            color: var(--primary);
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
         }
 
-        .project-content button {
-            margin-top: 10px;
-            margin-right: 5px;
-        }
-
-        /* IMAGE PREVIEW */
-
-        .image-preview {
-            margin: 15px 0;
-            text-align: center;
-        }
-
-        .image-preview img {
-            max-width: 250px;
-            max-height: 220px;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-
-        /* PROFILE */
-
-        .profile-card {
-            max-width: 900px;
-        }
-
-        .profile-divider {
-            margin: 30px 0;
-            border: 0;
-            border-top: 1px solid #eee;
-        }
-
-        .subheading {
-            color: var(--primary);
-            margin-bottom: 12px;
+        .form-group input[type="file"] {
+            padding: 10px;
+            background: #fafafa;
         }
 
         .help-text {
-            color: #777;
-            font-size: 13px;
-            margin-bottom: 15px;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
         }
 
-        .upload-group {
-            background: #fafafa;
-            border: 1px solid #eee;
+        /* BUTTONS */
+
+        .btn {
+            border: none;
+            padding: 11px 19px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-light {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-small {
+            padding: 7px 11px;
+            font-size: 11px;
+        }
+
+        /* PORTFOLIO */
+
+        .portfolio-form {
+            max-width: 850px;
+        }
+
+        .image-preview {
+            margin-top: 12px;
+            min-height: 80px;
+        }
+
+        #previewImage {
+            max-width: 220px;
+            max-height: 180px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: none;
+        }
+
+        #previewText {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        #status {
+            display: block;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        #gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .gallery-item {
+            background: white;
             border-radius: 10px;
-            padding: 18px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+        }
+
+        .gallery-item-content {
+            padding: 13px;
+        }
+
+        /* SERVICES AND TESTIMONIALS */
+
+        #servicesList,
+        #testimonialsList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 15px;
+        }
+
+        .admin-item {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 16px;
+        }
+
+        .admin-item h4 {
+            color: var(--primary);
+            margin-bottom: 7px;
+        }
+
+        .admin-item p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* MESSAGES */
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
             margin-bottom: 18px;
         }
 
-        /* STATUS */
-
-        #status {
-            margin-top: 15px;
-            font-weight: 600;
+        .filter-btn {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #555;
         }
 
-        /* MOBILE */
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
 
-        @media(max-width: 1000px) {
+        .message-card {
+            background: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 17px;
+            margin-bottom: 13px;
+        }
+
+        .message-card h4 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .message-card p {
+            font-size: 13px;
+            margin: 6px 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* VISITOR ANALYTICS */
+
+        .analytics-grid {
+            margin-bottom: 25px;
+        }
+
+        .analytics-panels {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .analytics-breakdown {
+            display: grid;
+            gap: 12px;
+        }
+
+        .analytics-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            background: #f8f8f8;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .analytics-row strong {
+            color: var(--primary);
+        }
+
+        .visitor-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .visitor-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .visitor-table th,
+        .visitor-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+
+        .visitor-table th {
+            background: var(--primary);
+            color: white;
+            white-space: nowrap;
+        }
+
+        .visitor-table tr:hover {
+            background: #fafafa;
+        }
+
+        .visitor-status {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
             .dashboard-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
 
-        @media(max-width: 768px) {
+        @media (max-width: 768px) {
             .sidebar {
-                width: 70px;
-                padding: 15px 5px;
+                width: 260px;
+                transform: translateX(-100%);
             }
 
-            .sidebar h2 {
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .topbar {
+                height: 65px;
+                padding: 0 16px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .topbar h2 {
+                font-size: 15px;
+            }
+
+            .topbar-right span {
                 display: none;
             }
 
-            .sidebar a {
-                justify-content: center;
-                padding: 14px 5px;
-                font-size: 0;
-            }
-
-            .sidebar a i {
-                font-size: 20px;
-            }
-
-            .main {
-                margin-left: 70px;
-                width: calc(100% - 70px);
-                padding: 15px;
+            .content-area {
+                padding: 18px 14px;
             }
 
             .dashboard-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
             }
 
-            .gallery {
+            .stat-card {
+                padding: 14px 10px;
+                gap: 9px;
+            }
+
+            .stat-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 16px;
+            }
+
+            .stat-card h3 {
+                font-size: 19px;
+            }
+
+            .stat-card p {
+                font-size: 10px;
+            }
+
+            .form-grid,
+            .analytics-panels {
                 grid-template-columns: 1fr;
             }
 
             .card {
-                padding: 18px;
+                padding: 17px;
             }
 
-            button {
-                max-width: 100%;
+            .section-heading h1 {
+                font-size: 21px;
+            }
+
+            .visitor-table-wrapper {
+                margin-left: -5px;
+                width: calc(100% + 10px);
+            }
+
+            .analytics-row {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -342,17 +679,22 @@
 
 <body>
 
+<div class="admin-layout">
+
     <!-- SIDEBAR -->
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
-        <h2>Mr Naths</h2>
+        <div class="sidebar-brand">
+            <h2>MR NATHS CONCEPT</h2>
+            <p>ADMINISTRATION PANEL</p>
+        </div>
 
-        <ul>
+        <ul class="sidebar-menu">
 
             <li>
-                <a href="#" class="active" data-page="dashboard">
-                    <i class="fas fa-chart-line"></i>
+                <a href="#" data-page="dashboard" class="active">
+                    <i class="fas fa-gauge"></i>
                     Dashboard
                 </a>
             </li>
@@ -360,28 +702,35 @@
             <li>
                 <a href="#" data-page="profile">
                     <i class="fas fa-user"></i>
-                    Profile
+                    Profile Settings
                 </a>
             </li>
 
             <li>
                 <a href="#" data-page="services">
-                    <i class="fas fa-palette"></i>
+                    <i class="fas fa-briefcase"></i>
                     Services
                 </a>
             </li>
 
             <li>
                 <a href="#" data-page="projects">
-                    <i class="fas fa-image"></i>
-                    Portfolio
+                    <i class="fas fa-images"></i>
+                    Portfolio Projects
                 </a>
             </li>
 
             <li>
                 <a href="#" data-page="testimonials">
-                    <i class="fas fa-comments"></i>
+                    <i class="fas fa-star"></i>
                     Testimonials
+                </a>
+            </li>
+
+            <li>
+                <a href="#" data-page="visitors">
+                    <i class="fas fa-users"></i>
+                    Visitors & Analytics
                 </a>
             </li>
 
@@ -392,358 +741,666 @@
                 </a>
             </li>
 
-            <li>
-                <a href="#" id="logoutBtn">
-                    <i class="fas fa-right-from-bracket"></i>
-                    Logout
-                </a>
-            </li>
-
         </ul>
+
+        <div class="sidebar-bottom">
+            <a href="index.html" target="_blank">
+                <i class="fas fa-globe"></i>
+                View Website
+            </a>
+
+            <a href="#" id="logoutBtn">
+                <i class="fas fa-right-from-bracket"></i>
+                Logout
+            </a>
+        </div>
 
     </aside>
 
+
     <!-- MAIN CONTENT -->
 
-    <main class="main">
+    <main class="main-content">
 
-        <!-- DASHBOARD -->
+        <header class="topbar">
 
-        <section id="dashboard" class="section active">
-
-            <h2 class="section-heading">Dashboard</h2>
-
-            <div class="dashboard-grid">
-
-                <div class="stat-card">
-                    <i class="fas fa-images"></i>
-                    <h3 id="projectCount">0</h3>
-                    <p>Projects</p>
-                </div>
-
-                <div class="stat-card">
-                    <i class="fas fa-envelope"></i>
-                    <h3 id="messageCount">0</h3>
-                    <p>Messages</p>
-                </div>
-
-                <div class="stat-card">
-                    <i class="fas fa-layer-group"></i>
-                    <h3 id="categoryCount">0</h3>
-                    <p>Categories</p>
-                </div>
-
-                <div class="stat-card">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <h3 id="todayCount">0</h3>
-                    <p>Today's Uploads</p>
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- PROFILE SETTINGS -->
-
-        <section id="profile" class="section">
-
-            <h2 class="section-heading">Profile Settings</h2>
-
-            <div class="card profile-card">
-
-                <h2>Personal Information</h2>
-
-                <label for="fullName">Full Name</label>
-                <input type="text" id="fullName" placeholder="Full Name">
-
-                <label for="profession">Profession</label>
-                <input type="text" id="profession" placeholder="Profession">
-
-                <label for="bio">Short Bio</label>
-                <textarea id="bio" placeholder="Write your biography"></textarea>
-
-                <label for="aboutEmail">Email</label>
-                <input type="email" id="aboutEmail" placeholder="Email">
-
-                <label for="aboutPhone">Phone</label>
-                <input type="text" id="aboutPhone" placeholder="Phone">
-
-                <label for="aboutLocation">Location</label>
-                <input type="text" id="aboutLocation" placeholder="Location">
-
-                <hr class="profile-divider">
-
-                <h3 class="subheading">Social Media Links</h3>
-
-                <label for="facebook">Facebook</label>
-                <input type="text" id="facebook" placeholder="Facebook URL">
-
-                <label for="instagram">Instagram</label>
-                <input type="text" id="instagram" placeholder="Instagram URL">
-
-                <label for="linkedin">LinkedIn</label>
-                <input type="text" id="linkedin" placeholder="LinkedIn URL">
-
-                <label for="behance">Behance</label>
-                <input type="text" id="behance" placeholder="Behance URL">
-
-                <label for="whatsapp">WhatsApp</label>
-                <input type="text" id="whatsapp" placeholder="WhatsApp URL">
-
-                <label for="tiktok">TikTok</label>
-                <input type="text" id="tiktok" placeholder="TikTok URL">
-
-                <hr class="profile-divider">
-
-                <h3 class="subheading">Website Images</h3>
-
-                <div class="upload-group">
-                    <label for="logoImage">Website Logo</label>
-                    <input type="file" id="logoImage" accept="image/*">
-                </div>
-
-                <div class="upload-group">
-                    <label for="heroImage">Hero Profile Image</label>
-                    <input type="file" id="heroImage" accept="image/*">
-                </div>
-
-                <div class="upload-group">
-                    <label for="aboutImageUpload">About Image</label>
-                    <input type="file" id="aboutImageUpload" accept="image/*">
-                </div>
-
-                <hr class="profile-divider">
-
-                <h3 class="subheading">Hero Background Slideshow</h3>
-
-                <p class="help-text">
-                    Upload four images to rotate automatically behind your hero text.
-                </p>
-
-                <div class="upload-group">
-                    <label for="heroBgImage1">Background Image 1</label>
-                    <input type="file" id="heroBgImage1" accept="image/*">
-                </div>
-
-                <div class="upload-group">
-                    <label for="heroBgImage2">Background Image 2</label>
-                    <input type="file" id="heroBgImage2" accept="image/*">
-                </div>
-
-                <div class="upload-group">
-                    <label for="heroBgImage3">Background Image 3</label>
-                    <input type="file" id="heroBgImage3" accept="image/*">
-                </div>
-
-                <div class="upload-group">
-                    <label for="heroBgImage4">Background Image 4</label>
-                    <input type="file" id="heroBgImage4" accept="image/*">
-                </div>
-
-                <label for="heroBgDuration">
-                    Slide Duration (seconds)
-                </label>
-
-                <input
-                    type="number"
-                    id="heroBgDuration"
-                    value="5"
-                    min="2"
-                    max="30">
-
-                <p class="help-text">
-                    Recommended: 5 seconds per image.
-                </p>
-
-                <button type="button" id="saveProfile">
-                    <i class="fas fa-save"></i>
-                    Save Profile
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="menu-toggle" id="menuToggle" type="button">
+                    <i class="fas fa-bars"></i>
                 </button>
 
+                <h2>Admin Dashboard</h2>
             </div>
 
-        </section>
-
-        <!-- SERVICES -->
-
-        <section id="services" class="section">
-
-            <h2 class="section-heading">Manage Services</h2>
-
-            <div class="card">
-
-                <h2>Add or Edit Service</h2>
-
-                <input
-                    type="text"
-                    id="serviceTitle"
-                    placeholder="Service Title">
-
-                <textarea
-                    id="serviceDescription"
-                    placeholder="Service Description"></textarea>
-
-                <input
-                    type="text"
-                    id="serviceIcon"
-                    placeholder="Font Awesome Icon (example: fa-palette)">
-
-                <button type="button" id="saveService">
-                    Save Service
-                </button>
-
+            <div class="topbar-right">
+                <span>Welcome, Admin</span>
+                <div class="admin-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
             </div>
 
-            <div id="servicesList" class="gallery"></div>
+        </header>
 
-        </section>
 
-        <!-- PORTFOLIO -->
+        <div class="content-area">
 
-        <section id="projects" class="section">
 
-            <h2 class="section-heading">Manage Portfolio</h2>
+            <!-- DASHBOARD -->
 
-            <div class="card">
+            <section class="section active" id="dashboard">
 
-                <h2>Add or Edit Project</h2>
+                <div class="section-heading">
+                    <h1>Dashboard Overview</h1>
+                    <p>Manage your website and monitor its activities.</p>
+                </div>
 
-                <input
-                    type="text"
-                    id="title"
-                    placeholder="Project Title">
+                <div class="dashboard-grid">
 
-                <textarea
-                    id="description"
-                    placeholder="Project Description"></textarea>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-images"></i>
+                        </div>
+                        <div>
+                            <h3 id="projectCount">0</h3>
+                            <p>Portfolio Projects</p>
+                        </div>
+                    </div>
 
-                <label for="category">Project Category</label>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h3 id="messageCount">0</h3>
+                            <p>Messages</p>
+                        </div>
+                    </div>
 
-                <select id="category" required>
-                    <option value="">Select Category</option>
-                    <option value="Branding">Branding</option>
-                    <option value="Logo Design">Logo Design</option>
-                    <option value="Print Design">Print Design</option>
-                    <option value="Social Media">Social Media</option>
-                    <option value="Advertising">Advertising</option>
-                </select>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div>
+                            <h3 id="categoryCount">0</h3>
+                            <p>Portfolio Categories</p>
+                        </div>
+                    </div>
 
-                <label for="image">Project Image</label>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <h3 id="todayCount">0</h3>
+                            <p>Today's Messages</p>
+                        </div>
+                    </div>
 
-                <input
-                    type="file"
-                    id="image"
-                    accept="image/*">
+                </div>
 
-                <div class="image-preview">
-
-                    <img
-                        id="previewImage"
-                        src=""
-                        alt="Project Preview"
-                        style="display:none;">
-
-                    <p id="previewText">
-                        No image selected.
+                <div class="card">
+                    <h3>Welcome to Mr Naths Concept Admin</h3>
+                    <p style="font-size:13px;color:#777;line-height:1.9;">
+                        Use this dashboard to update your profile, manage your
+                        creative services, upload portfolio designs, manage
+                        testimonials, respond to messages and monitor website
+                        visitors.
                     </p>
+                </div>
+
+            </section>
+
+
+            <!-- PROFILE SETTINGS -->
+
+            <section class="section" id="profile">
+
+                <div class="section-heading">
+                    <h1>Profile Settings</h1>
+                    <p>Update the information displayed on your website.</p>
+                </div>
+
+                <div class="card">
+
+                    <form id="profileForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" name="full_name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profession">Profession</label>
+                                <input type="text" id="profession" name="profession">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="text" id="phone" name="phone">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <input type="text" id="location" name="location">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="facebook">Facebook Link</label>
+                                <input type="url" id="facebook" name="facebook">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="instagram">Instagram Link</label>
+                                <input type="url" id="instagram" name="instagram">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="linkedin">LinkedIn Link</label>
+                                <input type="url" id="linkedin" name="linkedin">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="whatsapp">WhatsApp Link</label>
+                                <input type="text" id="whatsapp" name="whatsapp">
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="bio">Biography / About Text</label>
+                                <textarea id="bio" name="bio"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="logoUpload">Website Logo</label>
+                                <input type="file" id="logoUpload" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileImageUpload">Profile Image</label>
+                                <input type="file" id="profileImageUpload" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="aboutImageUpload">About Section Image</label>
+                                <input type="file" id="aboutImageUpload" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroImage">Main Hero Background</label>
+                                <input type="file" id="heroImage" accept="image/*">
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label>Additional Hero Background Images</label>
+                                <p class="help-text">
+                                    Upload up to four images for the hero background slideshow.
+                                </p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroBgImage1">Hero Background Image 1</label>
+                                <input type="file" id="heroBgImage1" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroBgImage2">Hero Background Image 2</label>
+                                <input type="file" id="heroBgImage2" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroBgImage3">Hero Background Image 3</label>
+                                <input type="file" id="heroBgImage3" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroBgImage4">Hero Background Image 4</label>
+                                <input type="file" id="heroBgImage4" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="heroBgDuration">
+                                    Hero Slideshow Duration (seconds)
+                                </label>
+                                <input type="number" id="heroBgDuration"
+                                    min="1" value="5">
+                            </div>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Profile Changes
+                        </button>
+
+                    </form>
 
                 </div>
 
-                <button type="button" id="uploadBtn">
-                    Upload Project
-                </button>
+            </section>
 
-                <p id="status"></p>
 
-            </div>
+            <!-- SERVICES -->
 
-            <div id="gallery" class="gallery"></div>
+            <section class="section" id="services">
 
-        </section>
+                <div class="section-heading">
+                    <h1>Manage Services</h1>
+                    <p>Add and manage the services displayed on your website.</p>
+                </div>
 
-        <!-- TESTIMONIALS -->
+                <div class="card">
 
-        <section id="testimonials" class="section">
+                    <h3>Add / Update Service</h3>
 
-            <h2 class="section-heading">Manage Testimonials</h2>
+                    <form id="serviceForm">
 
-            <div class="card">
+                        <div class="form-grid">
 
-                <h2>Add or Edit Testimonial</h2>
+                            <div class="form-group">
+                                <label for="serviceTitle">Service Title</label>
+                                <input type="text" id="serviceTitle" required>
+                            </div>
 
-                <input
-                    type="text"
-                    id="clientName"
-                    placeholder="Client Name">
+                            <div class="form-group">
+                                <label for="serviceIcon">Service Icon</label>
+                                <input type="text" id="serviceIcon"
+                                    placeholder="Example: fa-solid fa-pen-nib">
+                            </div>
 
-                <input
-                    type="text"
-                    id="clientCompany"
-                    placeholder="Company">
+                            <div class="form-group full-width">
+                                <label for="serviceDescription">Description</label>
+                                <textarea id="serviceDescription" required></textarea>
+                            </div>
 
-                <textarea
-                    id="clientMessage"
-                    placeholder="Testimonial"></textarea>
+                        </div>
 
-                <select id="clientRating">
-                    <option value="5">★★★★★ (5)</option>
-                    <option value="4">★★★★☆ (4)</option>
-                    <option value="3">★★★☆☆ (3)</option>
-                    <option value="2">★★☆☆☆ (2)</option>
-                    <option value="1">★☆☆☆☆ (1)</option>
-                </select>
+                        <button type="button" id="saveService" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Service
+                        </button>
 
-                <button type="button" id="saveTestimonial">
-                    Save Testimonial
-                </button>
-
-            </div>
-
-            <div id="testimonialsList" class="gallery"></div>
-
-        </section>
-
-        <!-- MESSAGES -->
-
-        <section id="messages" class="section">
-
-            <h2 class="section-heading">Contact Messages</h2>
-
-            <div class="card">
-
-                <h2>Messages Inbox</h2>
-
-                <div style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;">
-
-                    <button type="button" class="filter-btn active" data-status="All">
-                        All
-                    </button>
-
-                    <button type="button" class="filter-btn" data-status="Unread">
-                        Unread
-                    </button>
-
-                    <button type="button" class="filter-btn" data-status="Read">
-                        Read
-                    </button>
-
-                    <button type="button" class="filter-btn" data-status="Replied">
-                        Replied
-                    </button>
+                    </form>
 
                 </div>
 
-                <div id="messages"></div>
+                <div class="card">
+                    <h3>Existing Services</h3>
+                    <div id="servicesList">
+                        <p class="help-text">Services will appear here.</p>
+                    </div>
+                </div>
 
-            </div>
+            </section>
 
-        </section>
 
+            <!-- PORTFOLIO PROJECTS -->
+
+            <section class="section" id="projects">
+
+                <div class="section-heading">
+                    <h1>Portfolio Management</h1>
+                    <p>Upload, organize and manage your creative designs.</p>
+                </div>
+
+                <div class="card portfolio-form">
+
+                    <h3>Upload New Project</h3>
+
+                    <form id="projectForm">
+
+                        <div class="form-group">
+                            <label for="title">Project Title</label>
+                            <input type="text" id="title" required
+                                placeholder="Enter project title">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Project Description</label>
+                            <textarea id="description"
+                                placeholder="Describe this design"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Portfolio Category</label>
+                            <select id="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Branding">Branding</option>
+                                <option value="Logo Design">Logo Design</option>
+                                <option value="Print Design">Print Design</option>
+                                <option value="Social Media">Social Media</option>
+                                <option value="Advertising">Advertising</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image">Upload Design Image</label>
+                            <input type="file" id="image" accept="image/*" required>
+                        </div>
+
+                        <div class="image-preview">
+                            <img id="previewImage" alt="Project preview">
+                            <p id="previewText">Image preview will appear here.</p>
+                        </div>
+
+                        <button type="button" id="uploadBtn" class="btn btn-primary">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Upload Project
+                        </button>
+
+                        <p id="status" role="status"></p>
+
+                    </form>
+
+                </div>
+
+                <div class="card">
+                    <h3>Uploaded Portfolio Projects</h3>
+
+                    <div id="gallery">
+                        <p class="help-text">Your uploaded projects will appear here.</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- TESTIMONIALS -->
+
+            <section class="section" id="testimonials">
+
+                <div class="section-heading">
+                    <h1>Manage Testimonials</h1>
+                    <p>Add and manage client reviews.</p>
+                </div>
+
+                <div class="card">
+
+                    <h3>Add Testimonial</h3>
+
+                    <form id="testimonialForm">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="clientName">Client Name</label>
+                                <input type="text" id="clientName" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="clientCompany">Company / Organization</label>
+                                <input type="text" id="clientCompany">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="clientRating">Rating</label>
+                                <select id="clientRating">
+                                    <option value="5">5 Stars</option>
+                                    <option value="4">4 Stars</option>
+                                    <option value="3">3 Stars</option>
+                                    <option value="2">2 Stars</option>
+                                    <option value="1">1 Star</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="clientMessage">Client Message</label>
+                                <textarea id="clientMessage" required></textarea>
+                            </div>
+
+                        </div>
+
+                        <button type="button" id="saveTestimonial" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Testimonial
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="card">
+                    <h3>Existing Testimonials</h3>
+                    <div id="testimonialsList">
+                        <p class="help-text">Testimonials will appear here.</p>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- VISITORS AND ANALYTICS -->
+
+            <section class="section" id="visitors">
+
+                <div class="section-heading">
+                    <h1>Visitors & Analytics</h1>
+                    <p>Monitor website visits, visitor activity and traffic sources.</p>
+                </div>
+
+                <div class="dashboard-grid analytics-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div>
+                            <h3 id="totalVisits">0</h3>
+                            <p>Total Visits</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <h3 id="uniqueVisitors">0</h3>
+                            <p>Unique Visitors</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div>
+                            <h3 id="visitorsToday">0</h3>
+                            <p>Visitors Today</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <div>
+                            <h3 id="visitorsWeek">0</h3>
+                            <p>Visitors This Week</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div>
+                            <h3 id="visitorsMonth">0</h3>
+                            <p>Visitors This Month</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <h3 id="newVisitors">0</h3>
+                            <p>New Visitors</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-repeat"></i>
+                        </div>
+                        <div>
+                            <h3 id="returningVisitors">0</h3>
+                            <p>Returning Visitors</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-panels">
+
+                    <div class="card">
+                        <h3><i class="fas fa-mobile-screen"></i> Devices</h3>
+                        <div id="deviceBreakdown" class="analytics-breakdown">
+                            <p class="help-text">Device statistics will appear here.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-globe"></i> Browsers</h3>
+                        <div id="browserBreakdown" class="analytics-breakdown">
+                            <p class="help-text">Browser statistics will appear here.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-desktop"></i> Operating Systems</h3>
+                        <div id="osBreakdown" class="analytics-breakdown">
+                            <p class="help-text">Operating system statistics will appear here.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fas fa-chart-line"></i> Traffic Sources</h3>
+                        <div id="sourceBreakdown" class="analytics-breakdown">
+                            <p class="help-text">Traffic source statistics will appear here.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="card">
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+                        <div>
+                            <h3 style="margin-bottom:5px;">Individual Visitor Records</h3>
+                            <p class="help-text">
+                                Recent recorded page visits and their technical details.
+                            </p>
+                        </div>
+
+                        <button type="button" id="refreshVisitors" class="btn btn-primary">
+                            <i class="fas fa-rotate"></i>
+                            Refresh Records
+                        </button>
+                    </div>
+
+                    <p id="visitorStatus" class="visitor-status" aria-live="polite"></p>
+
+                    <div class="visitor-table-wrapper">
+
+                        <table class="visitor-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Page Visited</th>
+                                    <th>Device</th>
+                                    <th>Browser</th>
+                                    <th>Operating System</th>
+                                    <th>Traffic Source</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="visitorRecords">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;">
+                                        Open Visitors & Analytics to load records.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MESSAGES -->
+
+            <section class="section" id="messages">
+
+                <div class="section-heading">
+                    <h1>Website Messages</h1>
+                    <p>View and manage messages submitted through your contact form.</p>
+                </div>
+
+                <div class="card">
+
+                    <h3>Filter Messages</h3>
+
+                    <div class="filter-buttons">
+
+                        <button type="button" class="filter-btn active" data-status="all">
+                            All Messages
+                        </button>
+
+                        <button type="button" class="filter-btn" data-status="unread">
+                            Unread
+                        </button>
+
+                        <button type="button" class="filter-btn" data-status="read">
+                            Read
+                        </button>
+
+                    </div>
+
+                    <div id="messagesList">
+                        <p class="help-text">Messages will appear here.</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+        </div>
     </main>
 
-    <!-- ADMIN JAVASCRIPT -->
+</div>
 
-    <script type="module" src="admin.js"></script>
+
+<!-- MOBILE SIDEBAR TOGGLE -->
+
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("open");
+        });
+    }
+</script>
+
+<!-- MAIN ADMIN SCRIPT -->
+
+<script type="module" src="admin.js"></script>
 
 </body>
 </html>
