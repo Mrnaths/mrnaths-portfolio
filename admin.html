@@ -387,7 +387,8 @@
 
 
 /* ==========================================
-   PORTFOLIO CARDS - FINAL ALIGNMENT
+   MR NATHS CONCEPT - ADMIN PORTFOLIO
+   CORRECT PROJECT CARD SELECTORS
 ========================================== */
 
 #gallery {
@@ -395,122 +396,124 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     width: 100%;
+    max-width: 100%;
     align-items: start;
 }
 
-#gallery > * {
+#gallery .project {
+    display: block;
+    width: 100%;
     min-width: 0;
     max-width: 100%;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-#gallery .gallery-item {
-    width: 100%;
-    min-width: 0;
     overflow: hidden;
     background: #fff;
     border: 1px solid #eee;
     border-radius: 12px;
     box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    box-sizing: border-box;
 }
 
-#gallery .gallery-item img {
+#gallery .project img {
     display: block;
-    width: 100%;
-    height: 300px;
-    max-width: 100%;
-    object-fit: contain;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 300px !important;
+    object-fit: contain !important;
     object-position: center;
-    background: #fff;
+    background: #f5f5f5;
     margin: 0;
 }
 
-#gallery .gallery-item-content {
-    padding: 15px;
+#gallery .project-content {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 15px;
+    box-sizing: border-box;
     overflow-wrap: anywhere;
 }
 
-#gallery .gallery-item-content h4 {
+#gallery .project-content h3 {
     color: #5B1020;
-    font-size: 15px;
+    font-size: 16px;
     margin-bottom: 8px;
 }
 
-#gallery .gallery-item-content p {
-    font-size: 13px;
+#gallery .project-content p {
     color: #666;
-    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
 }
 
-/* Mobile */
+#gallery .project-content small {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* PROJECT BUTTONS */
+
+#gallery .editProject,
+#gallery .deleteProject {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 16px;
+    margin: 10px 7px 3px 0;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+#gallery .editProject {
+    background: #5B1020;
+    color: #fff;
+}
+
+#gallery .editProject:hover {
+    background: #3d0b16;
+}
+
+#gallery .deleteProject {
+    background: #fff0f0;
+    color: #c62828;
+    border: 1px solid #f0caca;
+}
+
+#gallery .deleteProject:hover {
+    background: #c62828;
+    color: #fff;
+}
+
+/* MOBILE */
+
 @media (max-width: 768px) {
     #gallery {
         grid-template-columns: minmax(0, 1fr);
         gap: 18px;
     }
 
-    #gallery .gallery-item img {
-        height: 280px;
+    #gallery .project img {
+        height: 280px !important;
     }
 }
 
-/* Desktop */
+/* DESKTOP */
+
 @media (min-width: 769px) {
     #gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    #gallery .gallery-item img {
-        height: 320px;
+    #gallery .project img {
+        height: 320px !important;
     }
 }
 
-/* ==========================================
-   PORTFOLIO EDIT AND DELETE BUTTONS
-========================================== */
-
-#gallery button,
-#servicesList button {
-    border: none !important;
-    border-radius: 6px !important;
-    padding: 9px 16px !important;
-    margin: 8px 7px 3px 0 !important;
-    font-family: 'Poppins', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-/* EDIT */
-#gallery button:first-of-type,
-#servicesList button:first-of-type {
-    background: #5B1020 !important;
-    color: #fff !important;
-}
-
-/* DELETE */
-#gallery button:last-of-type,
-#servicesList button:last-of-type {
-    background: #fff0f0 !important;
-    color: #c62828 !important;
-    border: 1px solid #f0caca !important;
-}
-
-#gallery button:first-of-type:hover,
-#servicesList button:first-of-type:hover {
-    background: #3d0b16 !important;
-    transform: translateY(-2px);
-}
-
-#gallery button:last-of-type:hover,
-#servicesList button:last-of-type:hover {
-    background: #c62828 !important;
-    color: #fff !important;
-    transform: translateY(-2px);
-}
 
 
         /* SERVICES AND TESTIMONIALS */
