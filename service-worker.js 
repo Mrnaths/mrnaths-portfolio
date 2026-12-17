@@ -1,87 +1,83 @@
-
-const CACHE_NAME = "mr-naths-concept-v1";
-
-const APP_FILES = [
+/*
+ * Mr Naths Concept - Progressive Web App service worker
+ * Caches only the local app shell. Supabase/API and remote portfolio images
+ * are intentionally left network-only.
+ */
+const CACHE_NAME = "mr-naths-concept-shell-v2";
+const APP_SHELL = [
   "/",
   "/index.html",
   "/style.css",
   "/script.js",
   "/supabase.js",
-  "/offline.html"
+  "/manifest.webmanifest",
+  "/offline.html",
+  "/icon-180.png",
+  "/icon-192.png",
+  "/icon-512.png"
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
-      await Promise.allSettled(
-        APP_FILES.map(async file => {
-          const response = await fetch(file);
-          if (response.ok) {
-            await cache.put(file, response);
-          }
-        })
-      );
-    })
+    caches.open(CACHE_NAME).then(cache =>
+      cache.addAll(APP_SHELL).catch(error => {
+        console.warn("Some app-shell files could not be cached:", error);
+      })
+    )
   );
-
   self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    )
-  );
-
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", event => {
   const request = event.request;
+  if (request.method !== "GET") return;
+
   const url = new URL(request.url);
 
-  // Do not interfere with Supabase or other external requests.
-  if (
-    request.method !== "GET" ||
-    url.origin !== self.location.origin
-  ) {
-    return;
-  }
+  // Never cache cross-origin content (including Supabase Storage/API).
+  if (url.origin !== self.location.origin) return;
 
-  // For page navigation, prefer the live website.
+  // Page navigation: network first, branded offline page if disconnected.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        return (
-          await caches.match("/offline.html") ||
-          new Response("You are offline.", {
-            headers: { "Content-Type": "text/plain" }
-          })
-        );
-      })
-    );
+    event.respondWith((async () => {
+      try {
+        return await fetch(request);
+      } catch {
+        return (await caches.match("/offline.html")) ||
+          new Response("You are offline. Please reconnect and try again.", {
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
+      }
+    })());
     return;
   }
 
-  // Serve cached local assets when available.
-  event.respondWith(
-    caches.match(request).then(cached => {
-      const networkRequest = fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache =>
-            cache.put(request, copy)
-          );
-        }
-        return response;
-      });
+  // Only cache known static app-shell files. All other same-origin requests
+  // pass through untouched to avoid caching dynamic or user-specific data.
+  const path = url.pathname;
+  if (!APP_SHELL.includes(path)) return;
 
-      return cached || networkRequest;
-    })
-  );
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    try {
+      const fresh = await fetch(request);
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(request, fresh.clone());
+      }
+      return fresh;
+    } catch {
+      return cached || new Response("", { status: 503 });
+    }
+  })());
 });
