@@ -1,0 +1,27 @@
+
+{
+  "id": "/",
+  "name": "Mr Naths Concept",
+  "short_name": "Mr Naths",
+  "description": "Creative Graphic Designer and Brand Identity Specialist.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#5B1020",
+  "theme_color": "#5B1020",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
