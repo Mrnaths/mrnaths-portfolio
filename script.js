@@ -1199,3 +1199,16 @@ if (document.readyState === "loading") {
 } else {
     initializeWebsite();
 }
+/* ==========================================
+   MR NATHS CONCEPT - PWA REGISTRATION
+========================================== */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/service-worker.js")
+      .catch(error => {
+        console.error("PWA registration failed:", error);
+      });
+  });
+}
